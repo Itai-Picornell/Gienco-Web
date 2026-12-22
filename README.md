@@ -229,7 +229,7 @@ Persistence is split between two services:
 4. The Cognito authorizer in API Gateway validates the signature, the expiration and the *claims* of the token before invoking the corresponding Lambda.
 5. The Lambda makes fine-grained authorization decisions (for example, "only the owner can see their order") using the *claims* from the token.
 
-Access to the CMS is restricted to the `admin` group in Cognito. A standard user, even with a valid token, cannot invoke the administrative routes: the rejection happens at the edge, before reaching the business logic.
+Access to the CMS is restricted to the `Admins` group in Cognito. API Gateway checks that the token is valid, and each administrative Lambda checks the group before it does anything else. A standard user with a valid token gets a `403` response.
 
 ---
 
@@ -257,7 +257,7 @@ From the CMS, the following can be managed:
 - Visual content of the public website (editable blocks, images, configuration).
 - Operational logs in real time.
 
-The CMS is only accessible to users authenticated in Cognito and belonging to the administrators group. Any request to the administrative API that does not carry a token with the correct group membership is rejected at the edge by API Gateway.
+The CMS is only accessible to users authenticated in Cognito and belonging to the administrators group. API Gateway rejects any request to the administrative API without a valid token, and the Lambda functions reject users who are not in that group.
 
 ---
 
