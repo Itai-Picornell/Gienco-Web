@@ -19,7 +19,7 @@
     "@vitejs/plugin-vue": "^5.0.4",
     "tailwindcss": "^4.1.18",
     "terser": "^5.46.0",
-    "vite": "^6.0.0"
+    "vite": "^8.4.4"
   },
   "overrides": {
     "fast-xml-parser": ">=5.5.7",
