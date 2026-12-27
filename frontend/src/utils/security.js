@@ -1,18 +1,3 @@
-export const sanitizeHTML = (str) => {
-  if (typeof str !== 'string') return '';
-  
-  const map = {
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;',
-    '/': '&#x2F;'
-  };
-  
-  return str.replace(/[&<>"'/]/g, (s) => map[s]);
-};
-
 /**
  * Sanitiza nombres de archivos de imagen.
  * Evita ataques de Directory Traversal (../) y caracteres de ejecución.

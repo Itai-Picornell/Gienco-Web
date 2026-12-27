@@ -1,8 +1,8 @@
 /**
  * @file main.js
  * @description Punto de entrada principal de la aplicación Vue.js.
- * Se encarga de la inicialización de plugins (Pinia, Router), configuración de AWS Amplify
- * y montaje de la aplicación en el DOM.
+ * Se encarga de la inicialización de plugins (Pinia, Router) y del montaje de la
+ * aplicación en el DOM.
  */
 import './index.css'
 import { createApp } from 'vue'
@@ -13,32 +13,12 @@ import router from './router'
 const pinia = createPinia()
 const app = createApp(App)
 
-// --- Configuración de AWS Amplify ---
-import { Amplify } from 'aws-amplify'
-
-const userPoolId = import.meta.env.VITE_USER_POOL_ID
-const userPoolClientId = import.meta.env.VITE_USER_POOL_CLIENT_ID
-
-if (!userPoolId || !userPoolClientId) {
-    if (import.meta.env.DEV) {
-        console.error('CRITICAL: Missing Cognito configuration. Check .env or CI/CD secrets.')
-    }
-}
-
-/**
- * Configura la librería AWS Amplify con los recursos definidos en las variables de entorno.
- * Establece la integración con Amazon Cognito para autenticación.
- */
-Amplify.configure({
-    Auth: {
-        Cognito: {
-            userPoolId: userPoolId,
-            userPoolClientId: userPoolClientId,
-            loginWith: {
-                email: true,
-            }
-        }
-    }
+// Si hay una versión nueva publicada, los archivos de la anterior ya no existen: recarga.
+// Como mucho una vez cada 10 segundos, para no entrar en bucle si falla por otro motivo.
+window.addEventListener('vite:preloadError', () => {
+  if (Date.now() - Number(sessionStorage.getItem('gienco_reload')) < 10000) return
+  sessionStorage.setItem('gienco_reload', Date.now())
+  window.location.reload()
 })
 
 // --- Montaje de la Aplicación ---

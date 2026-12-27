@@ -1,42 +1,48 @@
 <template>
-  <!-- Contenedor principal de la aplicación con estilos de Tailwind CSS -->
-  <!-- bg-background-light/dark: fondo claro u oscuro según el modo -->
-  <!-- text-slate-900/white: color de texto según el modo -->
-  <!-- min-h-screen: altura mínima de toda la pantalla -->
-  <!-- flex flex-col: diseño en columna para apilar navbar y contenido -->
-  <div class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-sans-body min-h-screen flex flex-col overflow-x-hidden">
-    <!-- Barra de navegación visible en todas las páginas -->
-    <Navbar />
-    
-    <!-- Contenedor donde se renderiza el componente de la ruta actual -->
-    <!-- router-view es un componente especial de Vue Router que muestra el componente correspondiente a la URL actual -->
-    <!-- flex-1 hace que el contenido crezca y empuje el footer al fondo -->
-    <router-view class="flex-1" />
-    
-    <!-- Footer global - siempre pegado al fondo -->
-    <Footer />
-    
-    <!-- Modal global para notificaciones -->
-    <NotificationModal />
+  <div class="flex min-h-svh flex-col">
+    <a
+      href="#contenido"
+      class="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60]"
+      @click.prevent="main.focus()"
+    >
+      Saltar al contenido
+    </a>
 
-    <!-- Banner de consentimiento de cookies (contenido de terceros) -->
+    <Navbar />
+
+    <main id="contenido" ref="main" tabindex="-1" class="flex flex-1 flex-col outline-none">
+      <router-view />
+    </main>
+
+    <Footer />
+    <NotificationModal />
     <CookieBanner />
   </div>
 </template>
 
 <script setup>
-// Importar el componente de la barra de navegación
+import { onMounted, useTemplateRef, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import Navbar from './components/Navbar.vue'
 import Footer from './components/Footer.vue'
 import NotificationModal from './components/NotificationModal.vue'
 import CookieBanner from './components/CookieBanner.vue'
-import { onMounted } from 'vue'
 import { useAuthStore } from './stores/auth'
 
+const route = useRoute()
 const authStore = useAuthStore()
+const main = useTemplateRef('main')
 
-// Verifica si hay sesión activa al cargar la aplicación
-onMounted(async () => {
-  await authStore.checkAuth()
-})
+// Al cambiar de página, el foco va al contenido: el teclado y los lectores de
+// pantalla siguen desde ahí. La primera carga (from.name vacío) no cuenta.
+watch(
+  () => route.name,
+  (name, previous) => {
+    if (previous) main.value.focus({ preventScroll: true })
+  },
+  { flush: 'post' }
+)
+
+// Recupera la sesión, si la hay.
+onMounted(() => authStore.checkAuth())
 </script>

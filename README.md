@@ -371,10 +371,11 @@ Gienco-Web/
     ├── index.html          Entry HTML with SEO and meta tags
     ├── vite.config.js      Build: one HTML file per page, each with its own head
     └── src/
+        ├── assets/fonts/   Own fonts and icons, only with the characters in use
         ├── components/     Reusable Vue components
         ├── views/          Pages bound to routes
         ├── composables/    Content and gallery from the API
-        ├── services/       HTTP client for the public API
+        ├── services/       HTTP client for the public API, and Cognito
         ├── stores/         Session, cart and notifications (Pinia)
         ├── router/         Routes, access check and meta tags
         └── utils/          Helpers

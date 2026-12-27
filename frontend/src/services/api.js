@@ -4,8 +4,6 @@
  * Inyecta automáticamente el JWT de AWS Cognito en cada petición.
  * Las URLs se pasan completas al llamar a get() o post().
  */
-import { fetchAuthSession } from 'aws-amplify/auth'
-
 /**
  * Obtiene los headers de autenticación con el token JWT de la sesión activa de Cognito.
  * Si no hay sesión activa, devuelve headers sin Authorization.
@@ -17,6 +15,7 @@ async function getAuthHeaders() {
   const headers = { 'Content-Type': 'application/json' }
 
   try {
+    const { fetchAuthSession } = await import('./cognito')
     const session = await fetchAuthSession()
     const token = session.tokens?.accessToken?.toString()
 

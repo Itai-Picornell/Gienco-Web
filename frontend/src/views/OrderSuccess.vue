@@ -1,153 +1,78 @@
 <template>
-  <main class="flex-grow pt-20 bg-surface-dark min-h-screen">
-    <!-- Cabecera -->
-    <section class="relative w-full bg-gradient-to-br from-background-dark via-surface-dark to-background-dark border-b border-[#392829] py-16 pt-28">
-      <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <div class="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] bg-emerald-500/10 rounded-full blur-[120px]"></div>
-        <div class="absolute bottom-[-10%] left-[-5%] w-[400px] h-[400px] bg-primary/5 rounded-full blur-[100px]"></div>
-      </div>
-      <div class="container mx-auto px-4 md:px-10 lg:px-40 relative z-10 text-center">
-        <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-emerald-500/10 border border-emerald-500/30 mb-6">
-          <span class="material-symbols-outlined text-emerald-400 text-5xl" aria-hidden="true">check_circle</span>
-        </div>
-        <h1 class="text-h1-hero font-display leading-none text-white mb-4">
-          ¡Pedido recibido!
-        </h1>
-        <p class="text-body font-sans-body text-text-muted max-w-xl mx-auto">
-          Hemos registrado tu pedido. Para confirmarlo, completa el pago por <strong class="text-white">Bizum</strong> siguiendo las instrucciones que te hemos enviado por email.
-        </p>
-      </div>
-    </section>
+  <div class="page-container py-12 md:py-16">
+    <!-- Sin datos del pedido (se cerró la pestaña o se entró por la dirección) -->
+    <div v-if="!order" class="max-w-xl">
+      <h1>No hay información reciente del pedido</h1>
+      <p class="mt-4 text-text-muted">
+        Si acabas de hacer un pedido, revisa tu correo electrónico: te hemos enviado todos los detalles.
+      </p>
+      <router-link to="/products" class="btn btn-primary mt-8">
+        <AppIcon name="storefront" class="text-xl" />
+        Volver a la tienda
+      </router-link>
+    </div>
 
-    <!-- Sin pedido en sessionStorage → mensaje neutral con CTA -->
-    <section v-if="!order" class="py-12">
-      <div class="container mx-auto px-4 md:px-10 lg:px-40 max-w-2xl">
-        <div class="bg-background-dark border border-[#392829] rounded-xl p-8 text-center">
-          <span class="material-symbols-outlined text-text-muted text-5xl block mb-4" aria-hidden="true">inbox</span>
-          <h2 class="text-h3 font-display text-white mb-2">No hay información reciente del pedido</h2>
-          <p class="text-body-small text-text-muted mb-6">
-            Si acabas de hacer un pedido, revisa tu correo electrónico — te hemos enviado todos los detalles.
-          </p>
-          <router-link to="/products">
-            <button class="inline-flex items-center justify-center gap-2 rounded-lg h-12 px-8 bg-black border border-white hover:bg-white hover:text-black transition-colors text-white text-sm font-bold uppercase tracking-wider">
-              <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
-              Volver a la tienda
-            </button>
-          </router-link>
-        </div>
-      </div>
-    </section>
+    <template v-else>
+      <AppIcon name="check_circle" class="text-6xl text-emerald-400" />
+      <h1 class="mt-4 text-hero">¡Pedido recibido!</h1>
+      <p class="mt-4 max-w-prose text-lg text-text-muted">
+        Hemos registrado tu pedido. Para confirmarlo, completa el pago por <strong class="text-white">Bizum</strong>
+        siguiendo las instrucciones que te hemos enviado por email.
+      </p>
 
-    <!-- Pedido encontrado → mostrar detalle -->
-    <section v-else class="py-12">
-      <div class="container mx-auto px-4 md:px-10 lg:px-40 max-w-2xl">
-        <!-- ID y total -->
-        <div class="bg-background-dark border border-[#392829] rounded-xl p-6 md:p-8 mb-6">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-            <div>
-              <p class="text-text-muted text-xs uppercase tracking-wider mb-1">Número de pedido</p>
-              <p class="text-white text-2xl md:text-3xl font-black font-mono tracking-tight">{{ order.orderId }}</p>
-            </div>
-            <div class="md:text-right">
-              <p class="text-text-muted text-xs uppercase tracking-wider mb-1">Total</p>
-              <p class="text-primary text-2xl md:text-3xl font-black">{{ formatPrice(order.totalAmount) }}</p>
-            </div>
-          </div>
-
-          <!-- Email de confirmación -->
-          <div class="p-4 rounded-lg bg-[#181111] border border-border-dark">
-            <div class="flex items-start gap-3">
-              <span class="material-symbols-outlined text-emerald-400 mt-0.5" aria-hidden="true">mark_email_read</span>
-              <div class="flex-1">
-                <p class="text-white text-sm font-medium mb-1">Email de confirmación enviado</p>
-                <p class="text-text-muted text-xs break-all">
-                  Hemos enviado las instrucciones a <strong class="text-white">{{ order.customerEmail }}</strong>
-                </p>
-                <p class="text-text-muted text-[11px] mt-2">
-                  Si no lo encuentras, revisa también la carpeta de spam o promociones.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Pasos siguientes -->
-        <div class="bg-background-dark border border-[#392829] rounded-xl p-6 md:p-8 mb-6">
-          <h2 class="text-white text-xl font-bold mb-6 uppercase tracking-tight">¿Y ahora qué?</h2>
-
-          <ol class="space-y-5">
-            <li class="flex gap-4">
-              <div class="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center text-primary text-sm font-bold">
-                1
-              </div>
-              <div class="flex-1">
-                <p class="text-white text-sm font-semibold mb-1">Realiza el pago por Bizum</p>
-                <p class="text-text-muted text-xs leading-relaxed">
-                  Abre la app Bizum de tu banco e introduce los datos que aparecen en el email.
-                  <strong class="text-white">Es imprescindible incluir el número de pedido <span class="font-mono">{{ order.orderId }}</span> en el concepto</strong> para que podamos identificar tu pago.
-                </p>
-              </div>
-            </li>
-
-            <li class="flex gap-4">
-              <div class="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center text-primary text-sm font-bold">
-                2
-              </div>
-              <div class="flex-1">
-                <p class="text-white text-sm font-semibold mb-1">Confirmación del pago</p>
-                <p class="text-text-muted text-xs leading-relaxed">
-                  En cuanto recibamos el Bizum te enviaremos un email confirmando que estamos preparando tu pedido.
-                  Suele tardar pocas horas en horario habitual.
-                </p>
-              </div>
-            </li>
-
-            <li class="flex gap-4">
-              <div class="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center text-primary text-sm font-bold">
-                3
-              </div>
-              <div class="flex-1">
-                <p class="text-white text-sm font-semibold mb-1">Recogida en mano</p>
-                <p class="text-text-muted text-xs leading-relaxed">
-                  Cuando esté listo, nos pondremos en contacto contigo por WhatsApp para coordinar la recogida.
-                  Sin envíos: la entrega es siempre en persona.
+      <div class="mt-10 grid items-start gap-10 lg:grid-cols-[1fr_22rem]">
+        <section aria-labelledby="next-steps">
+          <h2 id="next-steps">¿Y ahora qué?</h2>
+          <ol class="mt-6 divide-y divide-border-dark border-y border-border-dark">
+            <li v-for="(step, index) in STEPS" :key="step.title" class="flex gap-5 py-5">
+              <span class="font-display text-h2 text-gold" aria-hidden="true">{{ index + 1 }}</span>
+              <div>
+                <h3 class="font-sans text-base font-bold tracking-normal">{{ step.title }}</h3>
+                <p class="mt-1 max-w-prose text-text-muted">{{ step.text }}</p>
+                <p v-if="index === 0" class="mt-2 max-w-prose font-medium">
+                  Es imprescindible incluir el número de pedido {{ order.orderId }} en el concepto para que podamos
+                  identificar tu pago.
                 </p>
               </div>
             </li>
           </ol>
-        </div>
+        </section>
 
-        <!-- Aviso de plazo -->
-        <div class="p-4 rounded-lg bg-amber-500/10 border border-amber-500/30 mb-6">
-          <div class="flex items-start gap-3">
-            <span class="material-symbols-outlined text-amber-400" aria-hidden="true">schedule</span>
-            <div class="flex-1">
-              <p class="text-amber-300 text-sm font-medium mb-1">Plazo de pago: 48 horas</p>
-              <p class="text-amber-300/80 text-xs leading-relaxed">
-                Si no recibimos el Bizum en 48 horas, el pedido se cancelará automáticamente y tendrás que repetir el proceso.
-              </p>
+        <section class="panel p-6" aria-label="Datos del pedido">
+          <dl class="space-y-5">
+            <div>
+              <dt class="text-sm text-text-muted">Número de pedido</dt>
+              <dd class="mt-1 break-all text-xl font-bold">{{ order.orderId }}</dd>
             </div>
-          </div>
-        </div>
-
-        <!-- CTA -->
-        <div class="flex flex-col sm:flex-row gap-3">
-          <router-link to="/products" class="flex-1">
-            <button class="w-full h-12 rounded-lg bg-card-dark hover:bg-white hover:text-black transition-colors text-white text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2">
-              <span class="material-symbols-outlined text-lg" aria-hidden="true">storefront</span>
-              Seguir comprando
-            </button>
-          </router-link>
-          <router-link to="/" class="flex-1">
-            <button class="w-full h-12 rounded-lg bg-black border border-white hover:bg-white hover:text-black transition-colors text-white text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2">
-              <span class="material-symbols-outlined text-lg" aria-hidden="true">home</span>
-              Volver al inicio
-            </button>
-          </router-link>
-        </div>
+            <div>
+              <dt class="text-sm text-text-muted">Total</dt>
+              <dd class="mt-1 text-xl font-bold tabular-nums">{{ formatPrice(order.totalAmount) }}</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-text-muted">Plazo de pago</dt>
+              <dd class="mt-1 font-bold">48 horas</dd>
+              <dd class="mt-1 text-sm text-text-muted">
+                Si no recibimos el Bizum en 48 horas, el pedido se cancelará automáticamente y tendrás que repetir el
+                proceso.
+              </dd>
+            </div>
+            <div>
+              <dt class="text-sm text-text-muted">Email de confirmación enviado</dt>
+              <dd class="mt-1 break-all font-medium">{{ order.customerEmail }}</dd>
+              <dd class="mt-1 text-sm text-text-muted">
+                Si no lo encuentras, revisa también la carpeta de spam o promociones.
+              </dd>
+            </div>
+          </dl>
+        </section>
       </div>
-    </section>
-  </main>
+
+      <div class="mt-10 flex flex-col gap-3 sm:flex-row">
+        <router-link to="/products" class="btn btn-primary">Seguir comprando</router-link>
+        <router-link to="/" class="btn btn-secondary">Volver al inicio</router-link>
+      </div>
+    </template>
+  </div>
 </template>
 
 <script setup>
@@ -165,6 +90,23 @@
  * está en el correo. El email es la fuente de verdad para el cliente.
  */
 import { ref, onMounted, onBeforeUnmount } from 'vue'
+import AppIcon from '../components/AppIcon.vue'
+import { formatPrice } from '../utils/format'
+
+const STEPS = [
+  {
+    title: 'Realiza el pago por Bizum',
+    text: 'Abre la app Bizum de tu banco e introduce los datos que aparecen en el email.'
+  },
+  {
+    title: 'Confirmación del pago',
+    text: 'En cuanto recibamos el Bizum te enviaremos un email confirmando que estamos preparando tu pedido. Suele tardar pocas horas en horario habitual.'
+  },
+  {
+    title: 'Recogida en mano',
+    text: 'Cuando esté listo, nos pondremos en contacto contigo por WhatsApp para coordinar la recogida. Sin envíos: la entrega es siempre en persona.'
+  }
+]
 
 const order = ref(null)
 
@@ -192,18 +134,8 @@ function loadOrder() {
   }
 }
 
-function formatPrice(value) {
-  const n = Number(value)
-  if (isNaN(n) || n < 0) return '0,00 €'
-  return n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })
-}
-
 onMounted(() => {
   order.value = loadOrder()
-  // Hacemos scroll a la parte alta — útil si el usuario llega tras el form
-  if (typeof window !== 'undefined') {
-    window.scrollTo({ top: 0, behavior: 'instant' })
-  }
 })
 
 onBeforeUnmount(() => {

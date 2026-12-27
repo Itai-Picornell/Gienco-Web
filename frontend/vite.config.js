@@ -14,19 +14,27 @@ import { buildHead, injectHead, SITE_URL } from './src/utils/seo.js'
  * Google y las redes sociales antes de ejecutar JavaScript.
  */
 function routeHtmlPages() {
-  let outDir
+  let outDir, cdnUrl, apiUrl
   return {
     name: 'route-html-pages',
     apply: 'build',
     configResolved(config) {
       outDir = resolve(config.root, config.build.outDir)
+      cdnUrl = config.env.VITE_CDN_URL
+      apiUrl = config.env.VITE_API_URL
     },
     closeBundle() {
       const template = readFileSync(join(outDir, 'index.html'), 'utf8')
       for (const [path, meta] of Object.entries(ROUTE_META)) {
         const file = path === '/' ? join(outDir, 'index.html') : join(outDir, path, 'index.html')
         mkdirSync(dirname(file), { recursive: true })
-        writeFileSync(file, injectHead(template, buildHead(path, meta)))
+        const hints = [
+          apiUrl && `<link rel="preconnect" href="${new URL(apiUrl).origin}" crossorigin>`,
+          cdnUrl && meta.hero &&
+            `<link rel="preload" as="image" href="${new URL(cdnUrl).origin}${meta.hero}" fetchpriority="high">`,
+        ].filter(Boolean)
+        const html = injectHead(template, buildHead(path, meta))
+        writeFileSync(file, html.replace('</head>', `  ${hints.join('\n  ')}\n</head>`))
       }
       writeFileSync(join(outDir, '404.html'), injectHead(template, buildHead('/404', NOT_FOUND_META)))
     },
@@ -89,15 +97,10 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        /**
-         * Función de configuración de Rollup para dividir chunks manualmente.
-         * Agrupa todas las dependencias de 'node_modules' en un chunk 'vendor' para mejorar caché.
-         * 
-         * @param {string} id - ID del módulo (ruta del archivo).
-         * @returns {string|void} Nombre del chunk 'vendor' si coincide, o undefined.
-         */
+        // Vue, el router y Pinia en su propio archivo: cambian poco y se quedan en caché.
+        // El resto (Amplify) se agrupa solo con quien lo pide.
         manualChunks(id) {
-          if (id.includes('node_modules')) {
+          if (/node_modules\/(@vue|vue|vue-router|pinia)\//.test(id)) {
             return 'vendor';
           }
         }
