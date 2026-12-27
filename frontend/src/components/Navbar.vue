@@ -17,7 +17,7 @@
           v-for="item in NAV_ITEMS"
           :key="item.to"
           :to="item.to"
-          class="border-b-2 border-transparent py-2 font-display text-xl uppercase tracking-wide transition-colors hover:text-gold"
+          class="border-b-2 border-transparent pb-1.5 pt-2.5 font-display text-xl uppercase tracking-wide transition-colors hover:text-gold"
           exact-active-class="border-gold! text-gold"
         >
           {{ item.label }}
@@ -95,7 +95,7 @@
           </button>
         </div>
 
-        <nav class="page-container flex flex-1 flex-col justify-center gap-2 py-8" aria-label="Principal">
+        <nav class="page-container flex flex-1 flex-col justify-center gap-2 py-8 text-center" aria-label="Principal">
           <router-link
             v-for="item in NAV_ITEMS"
             :key="item.to"

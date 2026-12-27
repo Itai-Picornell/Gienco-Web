@@ -3,9 +3,9 @@
     <h1 class="text-hero">{{ content.fields.hero_title }}</h1>
     <p class="mt-3 text-lg text-text-muted">{{ content.fields.hero_subtitle }}</p>
 
-    <div v-if="isLoading" class="mt-10" :class="GRID" aria-busy="true">
+    <div v-if="isLoading" class="mt-10" :class="ROWS" aria-busy="true">
       <span class="sr-only" role="status">Cargando productos</span>
-      <div v-for="n in 3" :key="n" class="panel aspect-[9/14] animate-pulse"></div>
+      <div v-for="n in 3" :key="n" class="panel aspect-[9/14] animate-pulse" :class="CARD"></div>
     </div>
 
     <div v-else-if="hasFailed" class="py-16" role="alert">
@@ -15,8 +15,8 @@
 
     <p v-else-if="products.length === 0" class="py-16 text-lg text-text-muted">{{ content.fields.empty_message }}</p>
 
-    <div v-else class="mt-10" :class="GRID">
-      <ProductCard v-for="product in products" :key="product.id" :product="product" @notify="showToast" />
+    <div v-else class="mt-10" :class="ROWS">
+      <ProductCard v-for="product in products" :key="product.id" :class="CARD" :product="product" @notify="showToast" />
     </div>
 
     <!-- Aviso al añadir. El contenedor existe siempre para que el lector de pantalla lo anuncie. -->
@@ -46,7 +46,9 @@ import { useContent } from '../composables/useContent'
 import { cdnUrl } from '../utils/cdn'
 import { sanitizeImagePath } from '../utils/security'
 
-const GRID = 'grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8'
+// Flex y no grid: la última fila queda centrada aunque no esté completa
+const ROWS = 'flex flex-wrap justify-center gap-x-6 gap-y-14 lg:gap-x-8'
+const CARD = 'w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4rem)/3)]'
 
 /** Textos editables desde el panel admin (sección "products"). */
 const content = useContent('products', {
