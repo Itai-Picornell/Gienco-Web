@@ -31,7 +31,7 @@
       aria-hidden="true"
     ></div>
 
-    <div v-if="count > 1" class="page-container absolute inset-x-0 bottom-3 flex items-center gap-3 md:bottom-6">
+    <div v-if="count > 1" class="page-container absolute inset-x-0 bottom-8 flex items-center gap-3 md:bottom-6">
       <CarouselBar class="flex-1" :count="count" :current="current" :duration="isRunning ? AUTOPLAY_DELAY : 0" @go="goTo" />
       <button
         type="button"

@@ -30,7 +30,7 @@
     <BaseDialog
       :open="isOpen"
       :label="product.name"
-      class="sheet panel-float mx-auto mb-0 mt-auto max-h-[92dvh] w-full max-w-lg rounded-b-none text-white backdrop:bg-black/75 sm:mb-auto sm:rounded-b-xl md:max-w-4xl"
+      class="sheet panel-float mx-auto mb-0 mt-auto max-h-[92dvh] w-full max-w-lg rounded-b-none text-white max-sm:border-x-0 max-sm:border-b-0 backdrop:bg-black/75 sm:mb-auto sm:rounded-b-xl md:max-w-4xl"
       @close="isOpen = false"
     >
       <div class="md:grid md:grid-cols-2">
