@@ -1,5 +1,5 @@
 <template>
-  <header class="sticky top-0 z-50 border-b border-white/10 bg-black/75 backdrop-blur-md">
+  <header class="sticky top-0 z-50 border-b border-line bg-black/75 backdrop-blur-md">
     <div class="page-container flex h-18 items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
       <router-link to="/" class="shrink-0 justify-self-start" aria-label="Gienco, ir al inicio">
         <img
@@ -29,7 +29,7 @@
           <AppIcon name="shopping_cart" />
           <span
             v-if="cart.totalItems > 0"
-            class="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-bold tabular-nums"
+            class="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1 text-xs font-bold tabular-nums text-black"
             aria-hidden="true"
           >
             {{ cart.totalItems }}
@@ -51,8 +51,8 @@
             >
               <AppIcon name="person" />
             </button>
-            <div v-if="isUserMenuOpen" class="panel absolute right-0 top-14 w-72 p-2 shadow-2xl">
-              <div class="border-b border-border-dark px-3 pb-3 pt-2">
+            <div v-if="isUserMenuOpen" class="panel-float absolute right-0 top-14 w-72 p-2">
+              <div class="border-b border-line px-3 pb-3 pt-2">
                 <p class="truncate font-medium">{{ userName }}</p>
                 <p class="truncate text-sm text-text-muted">{{ userEmail }}</p>
               </div>
@@ -88,7 +88,7 @@
       @close="isMenuOpen = false"
     >
       <div class="flex min-h-full flex-col">
-        <div class="page-container flex h-18 shrink-0 items-center justify-between border-b border-white/10">
+        <div class="page-container flex h-18 shrink-0 items-center justify-between border-b border-line">
           <img :src="logo.items[0].url" alt="" width="125" height="40" class="h-10 w-auto" />
           <button type="button" class="btn-icon -mr-2" aria-label="Cerrar menú" @click="isMenuOpen = false">
             <AppIcon name="close" class="text-3xl" />
@@ -108,7 +108,7 @@
           </router-link>
         </nav>
 
-        <div class="page-container border-t border-white/10 py-6">
+        <div class="page-container border-t border-line py-6">
           <template v-if="auth.isAuthenticated">
             <p class="truncate font-medium">{{ userName }}</p>
             <p class="truncate text-sm text-text-muted">{{ userEmail }}</p>

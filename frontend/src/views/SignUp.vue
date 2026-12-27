@@ -18,14 +18,14 @@
       </div>
 
       <div class="flex flex-col gap-3">
-        <PasswordField v-model="form.password" label="Contraseña" placeholder="Ingresa tu contraseña" autocomplete="new-password" />
+        <PasswordField v-model="form.password" name="password" label="Contraseña" placeholder="Ingresa tu contraseña" autocomplete="new-password" />
         <PasswordRules :password="form.password" />
       </div>
 
-      <PasswordField v-model="form.confirmPassword" label="Confirmar contraseña" placeholder="Confirma tu contraseña" autocomplete="new-password" />
+      <PasswordField v-model="form.confirmPassword" name="confirmPassword" label="Confirmar contraseña" placeholder="Confirma tu contraseña" autocomplete="new-password" />
 
       <label class="flex cursor-pointer items-start gap-3">
-        <input v-model="form.agreeToTerms" type="checkbox" class="mt-0.5 size-5 flex-none accent-white" required />
+        <input id="terms" v-model="form.agreeToTerms" type="checkbox" class="checkbox" required />
         <span class="text-sm text-text-muted">
           He leído y acepto los
           <router-link to="/terminos" target="_blank" class="link">Términos y Condiciones</router-link>
@@ -54,6 +54,7 @@
         <input
           id="code"
           v-model.trim="verificationCode"
+          v-focus
           type="text"
           inputmode="numeric"
           class="field text-center text-xl tracking-widest"
@@ -90,6 +91,7 @@ import { useContent } from '../composables/useContent'
 import { ROUTE_META } from '../router/routeMeta'
 import { useAuthStore } from '../stores/auth'
 import { useNotificationStore } from '../stores/notification'
+import { focusField, vFocus } from '../utils/forms'
 import { passwordError } from '../utils/password'
 
 const router = useRouter()
@@ -119,20 +121,22 @@ const errorMessage = ref('')
 
 const normalizedEmail = () => form.value.email.trim().toLowerCase()
 
+/** @returns {string[]} Campo que falla y mensaje, o vacío si todo está bien. */
 function validate() {
   const { name, password, confirmPassword, agreeToTerms } = form.value
-  if (!name.trim()) return 'Por favor ingresa tu nombre.'
-  if (!normalizedEmail()) return 'Por favor ingresa tu correo electrónico.'
+  if (!name.trim()) return ['name', 'Por favor ingresa tu nombre.']
+  if (!normalizedEmail()) return ['email', 'Por favor ingresa tu correo electrónico.']
   const error = passwordError(password)
-  if (error) return error
-  if (password !== confirmPassword) return '¡Las contraseñas no coinciden!'
-  if (!agreeToTerms) return 'Debes aceptar los Términos y Condiciones y la Política de Privacidad para continuar.'
-  return ''
+  if (error) return ['password', error]
+  if (password !== confirmPassword) return ['confirmPassword', '¡Las contraseñas no coinciden!']
+  if (!agreeToTerms) return ['terms', 'Debes aceptar los Términos y Condiciones y la Política de Privacidad para continuar.']
+  return []
 }
 
-async function handleSignUp() {
-  errorMessage.value = validate()
-  if (errorMessage.value) return
+async function handleSignUp(event) {
+  const [field, error = ''] = validate()
+  errorMessage.value = error
+  if (error) return focusField(event, field)
 
   isLoading.value = true
   const result = await authStore.register(normalizedEmail(), form.value.password, form.value.name.trim())
@@ -148,11 +152,11 @@ async function handleSignUp() {
   }
 }
 
-async function handleVerification() {
+async function handleVerification(event) {
   errorMessage.value = ''
   if (!/^\d{6}$/.test(verificationCode.value)) {
     errorMessage.value = 'El código debe ser de 6 dígitos numéricos.'
-    return
+    return focusField(event, 'code')
   }
 
   isLoading.value = true

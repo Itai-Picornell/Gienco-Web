@@ -7,14 +7,14 @@
   <Transition name="cookie">
     <section
       v-if="consent === null"
-      class="panel fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-4xl flex-col gap-3 p-4 shadow-2xl sm:flex-row sm:items-center sm:gap-6 sm:p-5"
+      class="panel-float fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-4xl flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-5"
       aria-label="Aviso de cookies"
     >
       <p class="flex-1 text-sm leading-normal text-neutral-300">
-        Usamos cookies técnicas necesarias para que la web funcione. Con tu permiso, también
-        cargamos contenido de terceros (reproductor de Spotify) que puede instalar sus propias
-        cookies. Puedes consultar más en la
-        <router-link to="/privacidad" class="link">política de privacidad</router-link>.
+        Guardamos en tu navegador lo necesario para que la web funcione. Con tu permiso, también
+        cargamos el reproductor de Spotify, que instala sus propias cookies para reconocer tu
+        navegador. Tienes el detalle en la
+        <router-link to="/privacidad#cookies" class="link">política de cookies</router-link>.
       </p>
       <div class="grid grid-cols-2 gap-3">
         <button type="button" class="btn btn-secondary min-h-11" @click="reject">Rechazar</button>

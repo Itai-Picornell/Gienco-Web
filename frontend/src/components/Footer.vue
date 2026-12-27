@@ -1,5 +1,5 @@
 <template>
-  <footer class="border-t border-border-dark bg-card-dark py-10">
+  <footer class="border-t border-line bg-card py-10">
     <div class="page-container flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
       <div>
         <p class="font-display text-h3 uppercase tracking-wide">Gienco</p>
@@ -15,7 +15,7 @@
         <li v-for="network in NETWORKS" :key="network.label">
           <a
             :href="network.href"
-            class="btn-icon rounded-full border border-white/20 hover:border-gold"
+            class="btn-icon rounded-full border border-control hover:border-gold"
             target="_blank"
             rel="noopener noreferrer"
             :aria-label="`${network.label} (se abre en otra pestaña)`"

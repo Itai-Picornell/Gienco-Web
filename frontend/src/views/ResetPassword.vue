@@ -28,6 +28,7 @@
         <input
           id="code"
           v-model.trim="code"
+          v-focus
           type="text"
           inputmode="numeric"
           class="field text-center text-xl tracking-widest"
@@ -39,11 +40,11 @@
       </div>
 
       <div class="flex flex-col gap-3">
-        <PasswordField v-model="password" label="Nueva contraseña" placeholder="Ingresa tu nueva contraseña" autocomplete="new-password" />
+        <PasswordField v-model="password" name="password" label="Nueva contraseña" placeholder="Ingresa tu nueva contraseña" autocomplete="new-password" />
         <PasswordRules :password="password" />
       </div>
 
-      <PasswordField v-model="confirmPassword" label="Confirmar nueva contraseña" placeholder="Confirma tu nueva contraseña" autocomplete="new-password" />
+      <PasswordField v-model="confirmPassword" name="confirmPassword" label="Confirmar nueva contraseña" placeholder="Confirma tu nueva contraseña" autocomplete="new-password" />
 
       <FormAlert :message="errorMessage" />
 
@@ -69,6 +70,7 @@ import PasswordRules from '../components/PasswordRules.vue'
 import { ROUTE_META } from '../router/routeMeta'
 import { useAuthStore } from '../stores/auth'
 import { useNotificationStore } from '../stores/notification'
+import { focusField, vFocus } from '../utils/forms'
 import { passwordError } from '../utils/password'
 
 const router = useRouter()
@@ -83,11 +85,11 @@ const codeSent = ref(false)
 const isLoading = ref(false)
 const errorMessage = ref('')
 
-async function requestCode() {
+async function requestCode(event) {
   errorMessage.value = ''
   if (!email.value.includes('@')) {
     errorMessage.value = 'Por favor ingresa tu correo electrónico.'
-    return
+    return focusField(event, 'email')
   }
 
   isLoading.value = true
@@ -98,17 +100,19 @@ async function requestCode() {
   else errorMessage.value = result.error
 }
 
+/** @returns {string[]} Campo que falla y mensaje, o vacío si todo está bien. */
 function validate() {
-  if (!/^\d{6}$/.test(code.value)) return 'El código debe ser de 6 dígitos numéricos.'
+  if (!/^\d{6}$/.test(code.value)) return ['code', 'El código debe ser de 6 dígitos numéricos.']
   const error = passwordError(password.value)
-  if (error) return error
-  if (password.value !== confirmPassword.value) return '¡Las contraseñas no coinciden!'
-  return ''
+  if (error) return ['password', error]
+  if (password.value !== confirmPassword.value) return ['confirmPassword', '¡Las contraseñas no coinciden!']
+  return []
 }
 
-async function changePassword() {
-  errorMessage.value = validate()
-  if (errorMessage.value) return
+async function changePassword(event) {
+  const [field, error = ''] = validate()
+  errorMessage.value = error
+  if (error) return focusField(event, field)
 
   isLoading.value = true
   const result = await authStore.confirmForgotPassword(email.value.toLowerCase(), code.value, password.value)

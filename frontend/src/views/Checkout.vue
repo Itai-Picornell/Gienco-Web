@@ -1,6 +1,6 @@
 <template>
   <div class="page-container py-12 md:py-16">
-    <h1 class="text-hero">Finalizar pedido</h1>
+    <h1>Finalizar pedido</h1>
     <p class="mt-3 max-w-prose text-text-muted">
       Confirma tus datos y completa el pago por Bizum una vez recibido el email de confirmación.
     </p>
@@ -10,7 +10,7 @@
         <h2>Datos de contacto</h2>
 
         <!-- Vienen de la cuenta: informativos, no editables -->
-        <dl class="grid gap-4 rounded-lg border border-white/10 p-4 sm:grid-cols-2">
+        <dl class="grid gap-4 sm:grid-cols-2">
           <div class="min-w-0">
             <dt class="field-label text-text-muted">Nombre</dt>
             <dd class="mt-1 break-words">{{ displayName || '—' }}</dd>
@@ -63,7 +63,7 @@
         </div>
 
         <label class="flex cursor-pointer items-start gap-3">
-          <input v-model="form.termsAccepted" type="checkbox" class="mt-1 size-5 flex-none accent-white" :disabled="isSubmitting" required />
+          <input id="terms" v-model="form.termsAccepted" type="checkbox" class="checkbox" :disabled="isSubmitting" required />
           <span class="text-sm text-text-muted">
             He leído y acepto los
             <router-link to="/terminos" target="_blank" class="link">términos del servicio</router-link>
@@ -87,14 +87,14 @@
 
       <section class="panel p-6 lg:sticky lg:top-24" aria-labelledby="summary">
         <h2 id="summary" class="text-h3">Tu pedido</h2>
-        <ul class="my-6 divide-y divide-border-dark border-y border-border-dark">
+        <ul class="my-6 divide-y divide-line border-y border-line">
           <li v-for="item in cartStore.items" :key="`${item.id}-${item.size}`" class="flex items-center gap-3 py-3">
             <img :src="item.image" alt="" width="600" height="600" class="aspect-[9/8] w-16 flex-none rounded-lg object-cover" />
             <div class="min-w-0 flex-1 text-sm">
               <p class="font-medium">{{ item.name }}</p>
               <p class="text-text-muted">Talla <span class="uppercase">{{ item.size }}</span> · x{{ item.quantity }}</p>
             </div>
-            <p class="text-sm font-bold tabular-nums">{{ formatPrice(item.price * item.quantity) }}</p>
+            <p class="text-sm font-semibold tabular-nums">{{ formatPrice(item.price * item.quantity) }}</p>
           </li>
         </ul>
         <OrderTotals />
@@ -138,6 +138,7 @@ import { useCartStore } from '../stores/cart'
 import { useAuthStore } from '../stores/auth'
 import { useNotificationStore } from '../stores/notification'
 import { post } from '../services/api'
+import { focusField } from '../utils/forms'
 import { formatPrice } from '../utils/format'
 
 const router = useRouter()
@@ -191,41 +192,40 @@ function onPhoneInput(e) {
 /**
  * Valida los campos del formulario antes de enviar.
  *
- * @returns {string|null} Mensaje de error, o null si está todo OK.
+ * @returns {string[]} Mensaje de error y campo que hay que corregir (si es uno), o vacío si está todo OK.
  */
 function validateForm() {
   if (cartStore.items.length === 0) {
-    return 'Tu carrito está vacío.'
+    return ['Tu carrito está vacío.']
   }
   if (!userEmail.value) {
-    return 'No se pudo verificar tu email. Cierra sesión e inicia sesión de nuevo.'
+    return ['No se pudo verificar tu email. Cierra sesión e inicia sesión de nuevo.']
   }
   if (!displayName.value) {
-    return 'Tu cuenta no tiene un nombre asociado. Escríbenos a giencoband@gmail.com y lo arreglamos.'
+    return ['Tu cuenta no tiene un nombre asociado. Escríbenos a giencoband@gmail.com y lo arreglamos.']
   }
-  const phone = (form.value.phoneLocal || '').trim()
-  if (!/^\d{9}$/.test(phone)) {
-    return 'Introduce un teléfono móvil válido de 9 dígitos.'
+  if (!/^\d{9}$/.test(form.value.phoneLocal)) {
+    return ['Introduce un teléfono móvil válido de 9 dígitos.', 'phone']
   }
   if (!form.value.termsAccepted) {
-    return 'Debes aceptar los términos del servicio para continuar.'
+    return ['Debes aceptar los términos del servicio para continuar.', 'terms']
   }
-  if (form.value.notes && form.value.notes.length > 500) {
-    return 'Las notas no pueden exceder 500 caracteres.'
+  if (form.value.notes.length > 500) {
+    return ['Las notas no pueden exceder 500 caracteres.', 'notes']
   }
-  return null
+  return []
 }
 
 // ─── Submit ──────────────────────────────────────────────────────────────────
 
-async function handleSubmit() {
+async function handleSubmit(event) {
   if (isSubmitting.value) return
   errorMessage.value = ''
 
-  const err = validateForm()
-  if (err) {
-    errorMessage.value = err
-    return
+  const [error, field] = validateForm()
+  if (error) {
+    errorMessage.value = error
+    return focusField(event, field)
   }
 
   if (!API_URL) {

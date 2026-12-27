@@ -1,5 +1,5 @@
 <template>
-  <ul class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs" aria-label="Requisitos de la contraseña">
+  <ul class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm" aria-label="Requisitos de la contraseña">
     <li
       v-for="rule in PASSWORD_RULES"
       :key="rule.label"

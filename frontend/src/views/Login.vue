@@ -9,22 +9,23 @@
           type="email"
           class="field"
           placeholder="gienco@ejemplo.com"
-          autocomplete="email"
+          autocomplete="username"
           maxlength="254"
           required
         />
       </div>
 
-      <PasswordField
-        v-model="form.password"
-        label="Contraseña"
-        placeholder="Ingresa tu contraseña"
-        autocomplete="current-password"
-      >
-        <template #action>
-          <router-link to="/login/reset" class="link -my-2 py-2 text-sm">¿Olvidaste tu contraseña?</router-link>
-        </template>
-      </PasswordField>
+      <!-- El enlace va detrás del campo: del correo, el tabulador pasa directo a la contraseña -->
+      <div class="flex flex-col">
+        <PasswordField
+          v-model="form.password"
+          name="password"
+          label="Contraseña"
+          placeholder="Ingresa tu contraseña"
+          autocomplete="current-password"
+        />
+        <router-link to="/login/reset" class="link -mb-3 self-end py-3 text-sm">¿Olvidaste tu contraseña?</router-link>
+      </div>
 
       <FormAlert :message="errorMessage" />
 
@@ -51,6 +52,7 @@ import PasswordField from '../components/PasswordField.vue'
 import { useContent } from '../composables/useContent'
 import { ROUTE_META } from '../router/routeMeta'
 import { useAuthStore } from '../stores/auth'
+import { focusField } from '../utils/forms'
 
 const router = useRouter()
 const route = useRoute()
@@ -88,13 +90,13 @@ watch(
   { immediate: true }
 )
 
-async function handleLogin() {
+async function handleLogin(event) {
   errorMessage.value = ''
   const email = form.value.email.trim().toLowerCase()
 
   if (!email || !form.value.password) {
     errorMessage.value = 'Por favor completa todos los campos.'
-    return
+    return focusField(event, email ? 'password' : 'email')
   }
 
   isLoading.value = true
@@ -108,6 +110,7 @@ async function handleLogin() {
   } else if (!result) {
     errorMessage.value = authStore.authError
     form.value.password = ''
+    focusField(event, 'password')
   }
 }
 </script>

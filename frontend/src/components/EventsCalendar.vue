@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div v-if="isLoading" class="divide-y divide-white/10" aria-busy="true">
+    <div v-if="isLoading" class="divide-y divide-line" aria-busy="true">
       <span class="sr-only" role="status">Cargando conciertos</span>
       <div v-for="i in 3" :key="i" class="flex animate-pulse items-center gap-6 py-6">
         <div class="h-20 w-16 rounded bg-white/10"></div>
@@ -11,7 +11,7 @@
       </div>
     </div>
 
-    <ul v-else-if="processedEvents.length > 0" class="divide-y divide-white/10 border-y border-white/10">
+    <ul v-else-if="processedEvents.length > 0" class="divide-y divide-line border-y border-line">
       <li
         v-for="event in processedEvents"
         :key="event.id"
@@ -35,7 +35,7 @@
         </div>
 
         <div class="col-span-full flex items-center gap-2 md:col-auto">
-          <span v-if="!event.free && isSoldOut(event)" class="btn border-white/20 text-text-muted">Sold out</span>
+          <span v-if="!event.free && isSoldOut(event)" class="px-5 font-semibold text-text-muted">Sold out</span>
           <a
             v-else-if="isValidUrl(event.offers?.[0]?.url)"
             :href="event.offers[0].url"
@@ -45,7 +45,7 @@
           >
             {{ event.free ? 'Entrada gratuita' : event.offers[0].type || 'Entradas' }}
           </a>
-          <span v-else-if="event.free" class="btn border-white/20">Entrada gratuita</span>
+          <span v-else-if="event.free" class="px-5 font-semibold text-emerald-400">Entrada gratuita</span>
 
           <a
             v-if="event.id"
@@ -67,13 +67,13 @@
       {{ hasFailed ? 'No se han podido cargar los conciertos. Puedes verlos en Bandsintown.' : 'No hay conciertos programados próximamente.' }}
     </p>
 
-    <div class="panel mt-8 flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between">
-      <p class="font-medium">Recibe actualizaciones sobre nuevos espectáculos y música</p>
+    <div class="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
+      <p class="text-text-muted">Recibe actualizaciones sobre nuevos espectáculos y música</p>
       <a
         :href="`https://www.bandsintown.com/a/15639624-gienco?app_id=${appId}&came_from=267&utm_source=public_api&utm_medium=api&utm_campaign=track&trigger=track&language=es&locale=es&bg-color=%2309090b&text-color=%23ffffff`"
         target="_blank"
         rel="noopener noreferrer"
-        class="btn btn-primary"
+        class="btn btn-secondary"
         aria-label="Seguir a Gienco en Bandsintown"
       >
         <svg class="size-4.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

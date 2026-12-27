@@ -6,7 +6,7 @@
       v-if="message"
       class="flex items-start gap-3 rounded-lg border p-3 text-sm font-medium"
       :class="type === 'error'
-        ? 'border-red-500/50 bg-red-500/10 text-red-300'
+        ? 'border-error bg-error/20 text-red-200'
         : 'border-emerald-500/50 bg-emerald-500/10 text-emerald-300'"
     >
       <AppIcon :name="type === 'error' ? 'error' : 'check_circle'" class="text-xl" />

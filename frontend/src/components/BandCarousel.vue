@@ -3,10 +3,10 @@
     <div class="flex items-end justify-between gap-4">
       <h2 id="carousel-heading" class="text-h1">{{ content.fields.section_heading }}</h2>
       <div class="flex gap-2">
-        <button type="button" class="btn-icon border border-white/25" aria-label="Fotos anteriores" @click="move(-1)">
+        <button type="button" class="btn-icon border border-control" aria-label="Fotos anteriores" @click="move(-1)">
           <AppIcon name="arrow_back" />
         </button>
-        <button type="button" class="btn-icon border border-white/25" aria-label="Fotos siguientes" @click="move(1)">
+        <button type="button" class="btn-icon border border-control" aria-label="Fotos siguientes" @click="move(1)">
           <AppIcon name="arrow_forward" />
         </button>
       </div>
@@ -26,7 +26,7 @@
         <img
           :src="photo.url"
           :alt="filenameToAlt(photo.filename)"
-          class="aspect-[4/3] w-full rounded-xl bg-card-dark object-cover"
+          class="aspect-[4/3] w-full rounded-xl bg-card object-cover"
           loading="lazy"
           decoding="async"
           width="1920"

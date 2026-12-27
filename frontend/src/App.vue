@@ -1,5 +1,5 @@
 <template>
-  <div class="flex min-h-svh flex-col">
+  <div>
     <a
       href="#contenido"
       class="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60]"
@@ -10,7 +10,7 @@
 
     <Navbar />
 
-    <main id="contenido" ref="main" tabindex="-1" class="flex flex-1 flex-col outline-none">
+    <main id="contenido" ref="main" tabindex="-1" class="flex min-h-[calc(100svh-4.5rem)] flex-col outline-none">
       <router-view />
     </main>
 

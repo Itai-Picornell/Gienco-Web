@@ -8,7 +8,7 @@
       <dt>Entrega</dt>
       <dd class="font-medium text-emerald-400">Recogida gratis</dd>
     </div>
-    <div class="flex justify-between gap-4 border-t border-border-dark pt-4 text-xl font-bold">
+    <div class="flex justify-between gap-4 border-t border-line pt-4 text-xl font-semibold">
       <dt>Total</dt>
       <dd class="tabular-nums">{{ formatPrice(cart.totalPrice) }}</dd>
     </div>

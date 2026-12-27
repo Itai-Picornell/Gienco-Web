@@ -14,7 +14,7 @@
 
     <template v-else>
       <AppIcon name="check_circle" class="text-6xl text-emerald-400" />
-      <h1 class="mt-4 text-hero">¡Pedido recibido!</h1>
+      <h1 class="mt-4">¡Pedido recibido!</h1>
       <p class="mt-4 max-w-prose text-lg text-text-muted">
         Hemos registrado tu pedido. Para confirmarlo, completa el pago por <strong class="text-white">Bizum</strong>
         siguiendo las instrucciones que te hemos enviado por email.
@@ -23,7 +23,7 @@
       <div class="mt-10 grid items-start gap-10 lg:grid-cols-[1fr_22rem]">
         <section aria-labelledby="next-steps">
           <h2 id="next-steps">¿Y ahora qué?</h2>
-          <ol class="mt-6 divide-y divide-border-dark border-y border-border-dark">
+          <ol class="mt-6 divide-y divide-line border-y border-line">
             <li v-for="(step, index) in STEPS" :key="step.title" class="flex gap-5 py-5">
               <span class="font-display text-h2 text-gold" aria-hidden="true">{{ index + 1 }}</span>
               <div>

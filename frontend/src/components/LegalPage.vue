@@ -23,7 +23,7 @@
         </ol>
       </nav>
 
-      <div class="min-w-0 divide-y divide-border-dark border-y border-border-dark">
+      <div class="min-w-0 divide-y divide-line border-y border-line">
         <details v-for="section in sections" :id="section.id" :key="section.id" class="group">
           <summary class="flex list-none items-center justify-between gap-4 py-5 [&::-webkit-details-marker]:hidden">
             <h2 class="text-h3">{{ section.title }}</h2>
@@ -84,5 +84,11 @@ onMounted(() => openSection(route.hash.slice(1)))
 .legal-content :deep(ul) {
   list-style-position: outside;
   padding-left: 1.25rem;
+  color: inherit;
+}
+.legal-content :deep(a) {
+  padding-inline: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 </style>

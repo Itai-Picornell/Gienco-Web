@@ -2,7 +2,7 @@
   <LegalPage
     title="POLÍTICA DE PRIVACIDAD"
     subtitle="Cómo protegemos y tratamos tus datos personales"
-    updated="6 de mayo de 2026"
+    updated="28 de diciembre de 2026"
     :sections="sections"
     :related="{ to: '/terminos', label: 'Ver Términos y Condiciones' }"
   >
@@ -50,19 +50,19 @@ const sections = [
       <div class="overflow-x-auto">
         <table class="w-full text-sm border-collapse">
           <thead>
-            <tr class="border-b border-border-dark">
+            <tr class="border-b border-line">
               <th class="text-left py-2 pr-4 text-gray-300 font-semibold">Dato</th>
               <th class="text-left py-2 pr-4 text-gray-300 font-semibold">Finalidad</th>
               <th class="text-left py-2 text-gray-300 font-semibold">Obligatorio</th>
             </tr>
           </thead>
           <tbody>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4">Nombre</td>
               <td class="py-2 pr-4">Identificación y personalización</td>
               <td class="py-2">Sí</td>
             </tr>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4">Correo electrónico</td>
               <td class="py-2 pr-4">Identificación de cuenta y comunicaciones transaccionales</td>
               <td class="py-2">Sí</td>
@@ -80,24 +80,24 @@ const sections = [
       <div class="overflow-x-auto">
         <table class="w-full text-sm border-collapse">
           <thead>
-            <tr class="border-b border-border-dark">
+            <tr class="border-b border-line">
               <th class="text-left py-2 pr-4 text-gray-300 font-semibold">Dato</th>
               <th class="text-left py-2 pr-4 text-gray-300 font-semibold">Finalidad</th>
               <th class="text-left py-2 text-gray-300 font-semibold">Obligatorio</th>
             </tr>
           </thead>
           <tbody>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4">Teléfono móvil</td>
               <td class="py-2 pr-4">Coordinar la recogida en mano del pedido vía WhatsApp</td>
               <td class="py-2">Sí</td>
             </tr>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4">Notas del pedido</td>
               <td class="py-2 pr-4">Recoger preferencias o indicaciones del comprador</td>
               <td class="py-2">No</td>
             </tr>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4">Datos de la transacción</td>
               <td class="py-2 pr-4">Productos, tallas, cantidades, importe, fecha y estado del pedido</td>
               <td class="py-2">Sí</td>
@@ -154,29 +154,29 @@ const sections = [
       <div class="overflow-x-auto mt-3">
         <table class="w-full text-sm border-collapse">
           <thead>
-            <tr class="border-b border-border-dark">
+            <tr class="border-b border-line">
               <th class="text-left py-2 pr-4 text-gray-300 font-semibold">Tercero</th>
               <th class="text-left py-2 pr-4 text-gray-300 font-semibold">Finalidad</th>
               <th class="text-left py-2 text-gray-300 font-semibold">Ubicación</th>
             </tr>
           </thead>
           <tbody>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4 align-top"><strong class="text-gray-300">Amazon Web Services EMEA SARL</strong> (AWS Cognito, DynamoDB, Lambda, API Gateway)</td>
               <td class="py-2 pr-4 align-top">Autenticación, almacenamiento y procesamiento de datos.</td>
               <td class="py-2 align-top">eu-south-2 (España)</td>
             </tr>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4 align-top"><strong class="text-gray-300">Amazon Web Services EMEA SARL</strong> (AWS SES — envío de emails)</td>
               <td class="py-2 pr-4 align-top">Envío de correos transaccionales (confirmaciones, cambios de estado, cancelaciones).</td>
               <td class="py-2 align-top">eu-west-3 (Francia)</td>
             </tr>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4 align-top"><strong class="text-gray-300">Sociedad de Procedimientos de Pago, S.L.</strong> (Bizum) y entidades bancarias del comprador y del vendedor</td>
               <td class="py-2 pr-4 align-top">Tramitación del pago. Gienco no recibe ni almacena datos bancarios — solo el concepto del Bizum, el remitente y el importe que muestre la app del banco.</td>
               <td class="py-2 align-top">España (UE)</td>
             </tr>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4 align-top"><strong class="text-gray-300">WhatsApp Ireland Limited</strong> (Meta Platforms)</td>
               <td class="py-2 pr-4 align-top">Coordinación de la recogida del pedido. Cuando el administrador inicia un chat de WhatsApp con el comprador, el número de teléfono y el mensaje quedan en los servidores de Meta conforme a la política de WhatsApp.</td>
               <td class="py-2 align-top">Irlanda (UE) y eventualmente fuera del EEE</td>
@@ -212,29 +212,29 @@ const sections = [
       <div class="overflow-x-auto mt-3">
         <table class="w-full text-sm border-collapse">
           <thead>
-            <tr class="border-b border-border-dark">
+            <tr class="border-b border-line">
               <th class="text-left py-2 pr-4 text-gray-300 font-semibold">Derecho</th>
               <th class="text-left py-2 text-gray-300 font-semibold">Descripción</th>
             </tr>
           </thead>
           <tbody>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4 font-medium text-gray-300">Acceso</td>
               <td class="py-2">Conocer qué datos tenemos sobre ti y cómo los tratamos.</td>
             </tr>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4 font-medium text-gray-300">Rectificación</td>
               <td class="py-2">Corregir datos inexactos o completar datos incompletos.</td>
             </tr>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4 font-medium text-gray-300">Supresión</td>
               <td class="py-2">Solicitar la eliminación de tus datos ("derecho al olvido").</td>
             </tr>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4 font-medium text-gray-300">Oposición</td>
               <td class="py-2">Oponerte al tratamiento de tus datos para determinadas finalidades.</td>
             </tr>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4 font-medium text-gray-300">Limitación</td>
               <td class="py-2">Solicitar la limitación del tratamiento en determinadas circunstancias.</td>
             </tr>
@@ -259,12 +259,24 @@ const sections = [
     id: 'cookies',
     title: 'Cookies y Tecnologías Similares',
     content: `
-      <p>El Sitio Web utiliza cookies técnicas estrictamente necesarias para el funcionamiento del servicio. No utilizamos cookies de seguimiento ni publicitarias propias.</p>
-      <p class="mt-3">El Sitio Web integra contenido de terceros que puede establecer sus propias cookies. Para cumplir con el artículo 22.2 de la LSSI, <strong class="text-gray-300">este contenido solo se carga (y solo entonces puede instalar cookies) si aceptas las cookies en el banner de consentimiento</strong> que se muestra en tu primera visita. Si lo rechazas, dicho contenido no se carga.</p>
+      <p>El Sitio Web no instala cookies propias, ni de seguimiento ni publicitarias. Para funcionar, guarda en el almacenamiento de tu navegador solo lo necesario, que no requiere tu consentimiento:</p>
       <ul class="list-disc list-inside mt-3 space-y-1 text-gray-400">
-        <li><strong class="text-gray-300">Spotify:</strong> Reproductor embebido, cargado únicamente tras aceptar las cookies. Consulta la <a href="https://www.spotify.com/legal/privacy-policy/" target="_blank" rel="noopener noreferrer" class="text-white hover:bg-white hover:text-black px-1 rounded transition-colors font-medium">política de Spotify</a>.</li>
+        <li><strong class="text-gray-300">Tu carrito:</strong> hasta que lo vacías o terminas el pedido.</li>
+        <li><strong class="text-gray-300">Tu sesión</strong>, si inicias sesión: hasta que la cierras o caduca.</li>
+        <li><strong class="text-gray-300">Los datos de tu último pedido:</strong> hasta que sales de la página de confirmación o cierras la pestaña.</li>
+        <li><strong class="text-gray-300">Tu elección sobre las cookies:</strong> 24 meses. Después te volvemos a preguntar.</li>
+        <li><strong class="text-gray-300">Una copia de los textos y fotos de la web</strong>, para que cargue más rápido.</li>
       </ul>
-      <p class="mt-3">Puedes cambiar tu decisión en cualquier momento borrando las cookies del Sitio desde la configuración de tu navegador, o configurarlas y eliminarlas desde el mismo.</p>
+      <p class="mt-3">La lista de próximos conciertos se pide a Bandsintown, que recibe tu dirección IP al responder, pero no instala cookies en nuestra web.</p>
+      <h3 class="mt-4">Cookies de terceros: Spotify</h3>
+      <p>El reproductor de Spotify <strong class="text-gray-300">solo se carga si aceptas las cookies</strong>. Si las rechazas, no se carga y el resto de la web funciona igual. Al cargarlo, Spotify instala en su propio dominio:</p>
+      <ul class="list-disc list-inside mt-3 space-y-1 text-gray-400">
+        <li><strong class="text-gray-300">sp_t:</strong> identifica tu navegador. Dura 1 año.</li>
+        <li><strong class="text-gray-300">sp_landing:</strong> guarda la página de entrada. Dura 1 día.</li>
+      </ul>
+      <p class="mt-3">Spotify puede instalar otras si usas el reproductor o tienes la sesión abierta. Las finalidades y las transferencias de datos a otros países están en su <a href="https://www.spotify.com/legal/cookies-policy/" target="_blank" rel="noopener noreferrer" class="text-white hover:bg-white hover:text-black px-1 rounded transition-colors font-medium">política de cookies</a>.</p>
+      <h3 class="mt-4">Cambiar de opinión</h3>
+      <p>Puedes aceptar o rechazar cuando quieras en «Preferencias de cookies», al pie de todas las páginas. Si ya las habías aceptado, Spotify deja de cargarse, pero las cookies que instaló debes borrarlas desde la configuración de tu navegador.</p>
     `
   },
   {

@@ -10,7 +10,7 @@
       width="1920"
       height="1280"
     />
-    <div class="panel w-full max-w-md p-6 shadow-2xl sm:p-8">
+    <div class="panel w-full max-w-md p-6 sm:p-8">
       <h1>{{ title }}</h1>
       <p v-if="subtitle" class="mt-3 whitespace-pre-line text-text-muted">{{ subtitle }}</p>
       <div class="mt-8">

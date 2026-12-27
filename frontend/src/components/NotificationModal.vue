@@ -2,7 +2,7 @@
   <BaseDialog
     :open="store.showModal"
     :label="store.modalTitle"
-    class="panel m-auto w-[calc(100%-2rem)] max-w-md p-6 text-white shadow-2xl backdrop:bg-black/75 sm:p-8"
+    class="panel-float m-auto w-[calc(100%-2rem)] max-w-md p-6 text-white backdrop:bg-black/75 sm:p-8"
     @close="store.closeModal(!isConfirm)"
   >
     <h2 class="text-h3">{{ store.modalTitle }}</h2>

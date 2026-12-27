@@ -14,7 +14,7 @@
     </div>
   </section>
 
-  <section class="border-t border-white/10" aria-labelledby="events">
+  <section class="border-t border-line" aria-labelledby="events">
     <div class="page-container py-16 md:py-24">
       <h2 id="events" class="text-h1">{{ content.fields.events_heading }}</h2>
       <EventsCalendar class="mt-8" />

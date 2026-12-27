@@ -5,7 +5,7 @@
 
     <div v-if="isLoading" class="mt-10" :class="GRID" aria-busy="true">
       <span class="sr-only" role="status">Cargando productos</span>
-      <div v-for="n in 3" :key="n" class="panel h-150 animate-pulse"></div>
+      <div v-for="n in 3" :key="n" class="panel aspect-[9/14] animate-pulse"></div>
     </div>
 
     <div v-else-if="hasFailed" class="py-16" role="alert">
@@ -24,11 +24,11 @@
       <Transition name="toast">
         <div
           v-if="toast"
-          class="panel pointer-events-auto flex min-h-12 items-center gap-3 px-4 py-2 text-sm font-medium shadow-2xl"
+          class="panel-float pointer-events-auto flex min-h-12 items-center gap-3 px-4 py-2 text-sm font-medium"
         >
           <AppIcon
             :name="toast.type === 'error' ? 'error' : 'check_circle'"
-            :class="toast.type === 'error' ? 'text-red-400' : 'text-emerald-400'"
+            :class="toast.type === 'error' ? 'text-red-300' : 'text-emerald-400'"
           />
           {{ toast.message }}
           <router-link v-if="toast.type !== 'error'" to="/cart" class="link whitespace-nowrap py-2">Ver carrito</router-link>
@@ -46,7 +46,7 @@ import { useContent } from '../composables/useContent'
 import { cdnUrl } from '../utils/cdn'
 import { sanitizeImagePath } from '../utils/security'
 
-const GRID = 'grid gap-6 sm:grid-cols-2 lg:grid-cols-3'
+const GRID = 'grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8'
 
 /** Textos editables desde el panel admin (sección "products"). */
 const content = useContent('products', {

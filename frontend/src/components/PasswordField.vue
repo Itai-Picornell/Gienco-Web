@@ -1,9 +1,6 @@
 <template>
   <div class="flex flex-col gap-2">
-    <div class="flex items-center justify-between gap-4">
-      <label :for="id" class="field-label">{{ label }}</label>
-      <slot name="action" />
-    </div>
+    <label :for="id" class="field-label">{{ label }}</label>
     <div class="relative">
       <input
         :id="id"

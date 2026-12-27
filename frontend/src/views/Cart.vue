@@ -1,6 +1,6 @@
 <template>
   <div class="page-container py-12 md:py-16">
-    <h1 class="text-hero">{{ content.fields.page_title }}</h1>
+    <h1>{{ content.fields.page_title }}</h1>
 
     <div v-if="cartStore.items.length === 0" class="mt-10 max-w-md">
       <h2>{{ content.fields.empty_heading }}</h2>
@@ -12,10 +12,15 @@
     </div>
 
     <template v-else>
-      <p class="mt-3 text-text-muted" role="status">{{ formatItems(cartStore.totalItems) }} en tu carrito</p>
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-x-6">
+        <p class="text-text-muted" role="status">{{ formatItems(cartStore.totalItems) }} en tu carrito</p>
+        <button type="button" class="min-h-11 text-sm font-medium text-text-muted transition-colors hover:text-white" @click="clearCart">
+          Vaciar carrito
+        </button>
+      </div>
 
-      <div class="mt-10 grid items-start gap-10 lg:grid-cols-[1fr_22rem]">
-        <ul class="divide-y divide-border-dark border-y border-border-dark">
+      <div class="mt-4 grid items-start gap-10 lg:grid-cols-[1fr_22rem]">
+        <ul class="divide-y divide-line border-y border-line">
           <li v-for="item in cartStore.items" :key="`${item.id}-${item.size}`" class="flex gap-4 py-6 sm:gap-6">
             <img :src="item.image" :alt="item.name" width="600" height="600" class="aspect-[9/8] w-24 flex-none self-start rounded-lg object-cover sm:w-36" />
 
@@ -27,23 +32,16 @@
                     Talla: <span class="uppercase">{{ item.size }}</span> · {{ formatPrice(item.price) }}
                   </p>
                 </div>
-                <p class="text-lg font-bold tabular-nums">{{ formatPrice(item.price * item.quantity) }}</p>
+                <p class="text-lg font-semibold tabular-nums">{{ formatPrice(item.price * item.quantity) }}</p>
               </div>
 
               <div class="flex items-center justify-between">
-                <div
-                  class="flex items-center rounded-lg border border-white/20"
-                  role="group"
-                  :aria-label="`Cantidad de ${item.name}`"
-                >
-                  <button type="button" class="btn-icon" aria-label="Una menos" :disabled="item.quantity <= 1" @click="setQuantity(item, item.quantity - 1)">
-                    <AppIcon name="remove" class="text-xl" />
-                  </button>
-                  <span class="min-w-8 text-center font-medium tabular-nums">{{ item.quantity }}</span>
-                  <button type="button" class="btn-icon" aria-label="Una más" :disabled="item.quantity >= item.maxorder" @click="setQuantity(item, item.quantity + 1)">
-                    <AppIcon name="add" class="text-xl" />
-                  </button>
-                </div>
+                <QuantityField
+                  :model-value="item.quantity"
+                  :max="item.maxorder"
+                  :label="`Cantidad de ${item.name}`"
+                  @update:model-value="setQuantity(item, $event)"
+                />
                 <button
                   type="button"
                   class="btn-icon -mr-2.5"
@@ -58,16 +56,16 @@
         </ul>
 
         <section class="panel p-6 lg:sticky lg:top-24" aria-labelledby="summary">
-          <h2 id="summary" class="mb-6 text-h3">Resumen del Pedido</h2>
+          <h2 id="summary" class="mb-6 text-h3">Resumen del pedido</h2>
           <OrderTotals />
           <button type="button" class="btn btn-primary mt-6 w-full" :disabled="isProcessingCheckout" @click="handleCheckout">
             <AppIcon :name="isProcessingCheckout ? 'refresh' : 'shopping_bag'" class="text-xl" :class="{ 'animate-spin': isProcessingCheckout }" />
-            Pagar
+            Finalizar pedido
           </button>
-          <router-link to="/products" class="btn btn-secondary mt-3 w-full">Seguir Comprando</router-link>
-          <button type="button" class="mt-3 min-h-11 w-full text-sm font-medium text-text-muted transition-colors hover:text-white" @click="clearCart">
-            Vaciar Carrito
-          </button>
+          <router-link to="/products" class="btn btn-secondary mt-3 w-full">Seguir comprando</router-link>
+          <p class="mt-5 text-sm text-text-muted">
+            Ahora no pagas nada: al confirmar el pedido te enviamos por email los pasos para pagar con Bizum.
+          </p>
         </section>
       </div>
     </template>
@@ -79,6 +77,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AppIcon from '../components/AppIcon.vue'
 import OrderTotals from '../components/OrderTotals.vue'
+import QuantityField from '../components/QuantityField.vue'
 import { useCartStore } from '../stores/cart'
 import { useAuthStore } from '../stores/auth'
 import { useNotificationStore } from '../stores/notification'
@@ -106,7 +105,7 @@ const setQuantity = (item, quantity) => cartStore.updateQuantity(item.id, item.s
 const clearCart = async () => {
   const confirmed = await notificationStore.confirm(
     '¿Estás seguro de que quieres vaciar tu carrito?',
-    'Vaciar Carrito'
+    'Vaciar carrito'
   )
   if (confirmed) cartStore.clearCart()
 }

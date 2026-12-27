@@ -4,6 +4,12 @@
  *   Bebas Neue: títulos. Roboto: texto. Material Symbols: iconos.
  *   Las tres fuentes se sirven desde esta web, solo con los caracteres que se usan.
  *
+ *   Cada color significa una sola cosa:
+ *     blanco: texto, precios y botón principal.
+ *     dorado: la marca y lo que está elegido (página actual, talla, unidades del carrito).
+ *     verde:  algo ha salido bien o es gratis.
+ *     rojo:   solo errores. Nunca en un precio.
+ *
  * Todo va en capas (@layer): así una utilidad de Tailwind en la plantilla
  * siempre gana a los estilos generales de este archivo.
  */
@@ -32,11 +38,12 @@
 }
 
 @theme {
-  --color-primary:     #b90e0a;   /* rojo cereza: detalles de marca */
-  --color-gold:        #d4af37;
-  --color-card-dark:   #0e0c0c;
-  --color-border-dark: #392829;
-  --color-text-muted:  #b5b0b0;
+  --color-gold:       #d4af37;
+  --color-error:      #b90e0a;   /* rojo cereza: fondo y borde de los avisos de error */
+  --color-card:       #171515;   /* cajas: se distinguen por el fondo, sin borde */
+  --color-line:       #2f2b2b;   /* líneas que separan */
+  --color-control:    #787272;   /* borde de lo que se puede tocar: contraste de 3:1 o más */
+  --color-text-muted: #b5b0b0;
 
   --font-display: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
   --font-sans:    "Roboto", system-ui, sans-serif;
@@ -68,7 +75,7 @@
   html {
     color-scheme: dark;
     background-color: #000;
-    scrollbar-color: var(--color-border-dark) #000;
+    scrollbar-color: var(--color-control) #000;
   }
 
   /* Con un diálogo abierto, la página de detrás no se mueve. */
@@ -109,8 +116,8 @@
   }
 
   ::selection {
-    background-color: var(--color-primary);
-    color: #fff;
+    background-color: var(--color-gold);
+    color: #000;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -126,7 +133,7 @@
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border px-6 text-center text-sm font-bold uppercase tracking-wide transition-colors;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border px-5 text-center font-semibold leading-tight transition-colors;
   }
   .btn:disabled {
     @apply cursor-not-allowed opacity-50;
@@ -135,11 +142,11 @@
     @apply border-white bg-white text-black enabled:hover:bg-neutral-300 [a&]:hover:bg-neutral-300;
   }
   .btn-secondary {
-    @apply border-white/35 text-white enabled:hover:border-white enabled:hover:bg-white/10 [a&]:hover:border-white [a&]:hover:bg-white/10;
+    @apply border-control text-white enabled:hover:border-white enabled:hover:bg-white/10 [a&]:hover:border-white [a&]:hover:bg-white/10;
   }
 
   .btn-icon {
-    @apply inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-white transition-colors enabled:hover:text-gold disabled:cursor-not-allowed disabled:opacity-30 [a&]:hover:text-gold;
+    @apply inline-flex size-11 shrink-0 items-center justify-center rounded-full text-white transition-colors enabled:hover:text-gold disabled:cursor-not-allowed disabled:opacity-30 [a&]:hover:text-gold;
   }
 
   .link {
@@ -147,14 +154,30 @@
   }
 
   .panel {
-    @apply rounded-xl border border-border-dark bg-card-dark;
+    @apply rounded-xl bg-card;
+  }
+  /* Caja que flota sobre la página: aviso, menú, diálogo. */
+  .panel-float {
+    @apply rounded-xl border border-line bg-card shadow-2xl;
   }
 
   .field-label {
     @apply text-sm font-medium text-neutral-200;
   }
   .field {
-    @apply h-12 w-full rounded-lg border border-white/20 bg-white/5 px-4 text-base text-white transition-colors placeholder:text-neutral-400 hover:border-white/40 focus:border-gold focus:outline-none disabled:opacity-50;
+    @apply h-12 w-full rounded-lg border border-control bg-transparent px-4 text-base text-white transition-colors placeholder:text-neutral-400 hover:border-white focus:border-gold focus:outline-none disabled:opacity-50;
+  }
+
+  /* Casilla dibujada aquí: la del navegador sale gris y distinta en cada sistema. */
+  .checkbox {
+    @apply mt-0.5 grid size-5 flex-none cursor-pointer appearance-none place-content-center rounded border border-control transition-colors hover:border-white checked:border-gold checked:bg-gold;
+  }
+  .checkbox:checked::before {
+    content: "";
+    width: 0.7rem;
+    height: 0.7rem;
+    background-color: #000;
+    clip-path: polygon(14% 44%, 0 65%, 40% 100%, 100% 16%, 82% 4%, 38% 67%);
   }
 
   .hide-scrollbar {
@@ -172,7 +195,7 @@
     --tw-leading: 1;           /* text-xl y similares cambian el tamaño, no la altura de línea */
     line-height: 1;
     letter-spacing: 0;
-    text-transform: none;      /* dentro de .btn, "MENU" ya no sería el nombre del icono */
+    text-transform: none;      /* en mayúsculas, "MENU" ya no sería el nombre del icono */
     white-space: nowrap;
     user-select: none;
   }
