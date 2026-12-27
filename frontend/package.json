@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "aws-amplify": "^6.16.0",
-    "pinia": "^2.1.7",
+    "pinia": "^4.1.1",
     "vue": "^3.4.21",
     "vue-router": "^4.3.0"
   },
