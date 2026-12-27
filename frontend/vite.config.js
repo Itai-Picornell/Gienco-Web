@@ -44,7 +44,7 @@ function cloudfrontFunctionPreview() {
     configurePreviewServer(server) {
       const outDir = resolve(server.config.root, server.config.build.outDir)
       const source = readFileSync(
-        fileURLToPath(new URL('./infra/cloudfront/viewer-request.js', import.meta.url)),
+        fileURLToPath(new URL('../infra/cloudfront/viewer-request.js', import.meta.url)),
         'utf8',
       )
       const handler = new Function(`${source}; return handler`)()

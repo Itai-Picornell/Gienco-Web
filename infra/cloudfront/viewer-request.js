@@ -1,20 +1,9 @@
-/**
- * CloudFront Function (viewer-request) — giencoband.com
- *
- * Distribución E1EL5105A0D5C. NO se despliega con GitHub Actions: se crea y
- * publica a mano (consola de CloudFront) y se asocia al comportamiento por
- * defecto como "Viewer request". Runtime: cloudfront-js-2.0.
- *
- * Una única URL por página, la misma que declaran canonical y sitemap:
- *   www.giencoband.com/<ruta>  → 301 https://giencoband.com/<ruta>
- *   /index.html                → 301 /
- *   /about/, /about/index.html → 301 /about
- * (la query string se conserva, p. ej. ?utm_source=...)
- *
- * Reescritura interna: /about → /about/index.html, el HTML que genera el
- * build para cada ruta con su propio <head>. Una ruta sin fichero devuelve
- * 403 en S3 y CloudFront sirve la página de error configurada.
- */
+// Runs in CloudFront before each request. Terraform publishes it.
+// Each page has one address, the same one as in the canonical tag and the sitemap:
+//   www.giencoband.com/about      -> 301 https://giencoband.com/about
+//   /index.html                   -> 301 /
+//   /about/ and /about/index.html -> 301 /about
+// Inside, /about reads /about/index.html, the file that the build creates for each page.
 var CANONICAL_HOST = 'giencoband.com';
 
 function handler(event) {
