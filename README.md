@@ -7,7 +7,7 @@
 [![Cloudflare](https://img.shields.io/badge/Cloudflare-DNS-F38020?logo=cloudflare&logoColor=white)](https://www.cloudflare.com/)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![Pinia](https://img.shields.io/badge/Pinia-2-FFD859?logo=pinia&logoColor=white)](https://pinia.vuejs.org/)
+[![Pinia](https://img.shields.io/badge/Pinia-4-FFD859?logo=pinia&logoColor=white)](https://pinia.vuejs.org/)
 
 ---
 
@@ -371,10 +371,11 @@ Gienco-Web/
     ├── index.html          Entry HTML with SEO and meta tags
     ├── vite.config.js      Build: one HTML file per page, each with its own head
     └── src/
+        ├── assets/fonts/   Own fonts and icons, only with the characters in use
         ├── components/     Reusable Vue components
         ├── views/          Pages bound to routes
         ├── composables/    Content and gallery from the API
-        ├── services/       HTTP client for the public API
+        ├── services/       HTTP client for the public API, and Cognito
         ├── stores/         Session, cart and notifications (Pinia)
         ├── router/         Routes, access check and meta tags
         └── utils/          Helpers

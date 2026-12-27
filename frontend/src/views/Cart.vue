@@ -1,168 +1,88 @@
 <template>
-  <main class="flex-grow pt-20">
-    <!-- Header Section -->
-    <section class="relative w-full bg-gradient-to-br from-background-dark via-surface-dark to-background-dark border-b border-[#392829] py-16 pt-28">
-      <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <div class="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] bg-primary/5 rounded-full blur-[120px]"></div>
-      </div>
-      
-      <div class="container mx-auto px-4 md:px-10 lg:px-40 relative z-10">
-        <div class="flex items-center gap-4 mb-6">
+  <div class="page-container py-12 md:py-16">
+    <h1>{{ content.fields.page_title }}</h1>
 
-          <div>
-            <h1 class="text-h1-hero font-display leading-none text-white">
-              {{ content.fields.page_title }}
-            </h1>
-            <p class="text-body-small text-text-muted mt-2">{{ cartStore.totalItems }} artículos en tu carrito</p>
-          </div>
-        </div>
-      </div>
-    </section>
+    <div v-if="cartStore.items.length === 0" class="mt-10 max-w-md">
+      <h2>{{ content.fields.empty_heading }}</h2>
+      <p class="mt-3 whitespace-pre-line text-text-muted">{{ content.fields.empty_body }}</p>
+      <router-link to="/products" class="btn btn-primary mt-8">
+        <AppIcon name="storefront" class="text-xl" />
+        {{ content.fields.empty_cta }}
+      </router-link>
+    </div>
 
-    <!-- Empty Cart State -->
-    <section v-if="cartStore.items.length === 0" class="py-20 bg-surface-dark">
-      <div class="container mx-auto px-4 md:px-10 lg:px-40">
-        <div class="text-center max-w-md mx-auto">
-          <div class="w-24 h-24 rounded-full bg-card-dark flex items-center justify-center mx-auto mb-6">
-            <span class="material-symbols-outlined text-text-muted text-5xl">shopping_cart</span>
-          </div>
-          <h2 class="text-h2 font-display text-white mb-3">{{ content.fields.empty_heading }}</h2>
-          <p class="text-body text-text-muted mb-8 whitespace-pre-line">{{ content.fields.empty_body }}</p>
-          <router-link to="/products">
-            <button class="flex items-center justify-center gap-2 rounded-lg h-12 px-8 bg-black border border-white hover:bg-white hover:text-black transition-colors text-white text-caption font-bold uppercase tracking-wider mx-auto">
-              <span class="material-symbols-outlined">storefront</span>
-              {{ content.fields.empty_cta }}
-            </button>
-          </router-link>
-        </div>
+    <template v-else>
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-x-6">
+        <p class="text-text-muted" role="status">{{ formatItems(cartStore.totalItems) }} en tu carrito</p>
+        <button type="button" class="min-h-11 text-sm font-medium text-text-muted transition-colors hover:text-white" @click="clearCart">
+          Vaciar carrito
+        </button>
       </div>
-    </section>
 
-    <!-- Cart Items -->
-    <section v-else class="py-12 bg-surface-dark">
-      <div class="container mx-auto px-4 md:px-10 lg:px-40">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <!-- Items List -->
-          <div class="lg:col-span-2 space-y-4">
-            <div 
-              v-for="item in cartStore.items" 
-              :key="`${item.id}-${item.size}`"
-              class="bg-background-dark border border-[#392829] rounded-xl p-4 md:p-6 flex flex-col sm:flex-row gap-4 md:gap-6 hover:border-primary/50 transition-colors"
-            >
-              <!-- Product Image -->
-              <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-lg overflow-hidden bg-[#181111] flex-shrink-0 mx-auto sm:mx-0">
-                <img 
-                  :src="item.image" 
-                  :alt="item.name"
-                  class="w-full h-full object-contain p-2"
-                />
-              </div>
-              
-              <!-- Product Info and Controls -->
-              <div class="flex-1 flex flex-col gap-3">
-                <!-- Info -->
+      <div class="mt-4 grid items-start gap-10 lg:grid-cols-[1fr_22rem]">
+        <ul class="divide-y divide-line border-y border-line">
+          <li v-for="item in cartStore.items" :key="`${item.id}-${item.size}`" class="flex gap-4 py-6 sm:gap-6">
+            <img :src="item.image" :alt="item.name" width="600" height="600" class="aspect-[9/8] w-24 flex-none self-start rounded-lg object-cover sm:w-36" />
+
+            <div class="flex min-w-0 flex-1 flex-col justify-between gap-4">
+              <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                 <div>
-                  <h3 class="text-h4 font-display text-white mb-1">{{ item.name }}</h3>
-                  <p class="text-body-small text-text-muted mb-2">Talla: {{ item.size }}</p>
-                  <p class="text-primary text-lg md:text-xl font-bold">{{ formatPrice(item.price) }}</p>
+                  <h2 class="text-h3">{{ item.name }}</h2>
+                  <p class="mt-1 text-sm text-text-muted">
+                    Talla: <span class="uppercase">{{ item.size }}</span> · {{ formatPrice(item.price) }}
+                  </p>
                 </div>
-                
-                <!-- Quantity Controls and Remove Button -->
-                <div class="flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-3">
-                    <button 
-                      @click="decreaseQuantity(item)"
-                      class="w-8 h-8 rounded bg-card-dark hover:bg-white hover:text-black transition-colors flex items-center justify-center text-white"
-                    >
-                      <span class="material-symbols-outlined text-lg">remove</span>
-                    </button>
-                    <span class="text-white font-bold w-8 text-center">{{ item.quantity }}</span>
-                    <button 
-                      @click="increaseQuantity(item)"
-                      class="w-8 h-8 rounded bg-card-dark hover:bg-white hover:text-black transition-colors flex items-center justify-center text-white"
-                    >
-                      <span class="material-symbols-outlined text-lg">add</span>
-                    </button>
-                  </div>
-                  
-                  <!-- Remove Button -->
-                  <button 
-                    @click="removeItem(item)"
-                    class="text-text-muted hover:bg-white hover:text-black p-2 rounded transition-colors"
-                  >
-                    <span class="material-symbols-outlined">delete</span>
-                  </button>
-                </div>
+                <p class="text-lg font-semibold tabular-nums">{{ formatPrice(item.price * item.quantity) }}</p>
               </div>
-            </div>
-          </div>
-          
-          <!-- Order Summary -->
-          <div class="lg:col-span-1">
-            <div class="bg-background-dark border border-[#392829] rounded-xl p-6 sticky top-24">
-              <h2 class="text-white text-xl font-bold mb-6 uppercase tracking-tight">Resumen del Pedido</h2>
-              
-              <div class="space-y-4 mb-6 pb-6 border-b border-border-dark">
-                <div class="flex justify-between text-text-muted">
-                  <span>Subtotal ({{ cartStore.totalItems }} artículos)</span>
-                  <span>{{ formatPrice(cartStore.totalPrice) }}</span>
-                </div>
-                <div class="flex justify-between text-text-muted">
-                  <span>Envío</span>
-                  <span class="text-green-500 font-medium">Gratis</span>
-                </div>
-              </div>
-              
-              <div class="flex justify-between text-white text-xl font-bold mb-6">
-                <span>Total</span>
-                <span class="text-primary">{{ formatPrice(cartStore.totalPrice) }}</span>
-              </div>
-              
-              <button 
-                @click="handleCheckout"
-                :disabled="isProcessingCheckout"
-                :class="[
-                  'w-full flex items-center justify-center gap-2 rounded-lg h-12 px-6 transition-colors text-sm font-bold uppercase tracking-wider mb-3',
-                  isProcessingCheckout
-                    ? 'bg-neutral-800 text-neutral-500 cursor-not-allowed'
-                    : 'bg-black border border-white hover:bg-white hover:text-black text-white'
-                ]"
-              >
-                <span v-if="isProcessingCheckout" class="material-symbols-outlined animate-spin text-sm">refresh</span>
-                <template v-else>
-                  <span class="material-symbols-outlined">shopping_bag</span>
-                  Pagar
-                </template>
-              </button>
-              
-              <router-link to="/products">
-                <button class="w-full flex items-center justify-center gap-2 rounded-lg h-12 px-6 bg-card-dark hover:bg-white hover:text-black transition-colors text-white text-sm font-bold uppercase tracking-wider">
-                  <span class="material-symbols-outlined">arrow_back</span>
-                  Seguir Comprando
+
+              <div class="flex items-center justify-between">
+                <QuantityField
+                  :model-value="item.quantity"
+                  :max="item.maxorder"
+                  :label="`Cantidad de ${item.name}`"
+                  @update:model-value="setQuantity(item, $event)"
+                />
+                <button
+                  type="button"
+                  class="btn-icon -mr-2.5"
+                  :aria-label="`Quitar ${item.name}, talla ${item.size}`"
+                  @click="cartStore.removeFromCart(item.id, item.size)"
+                >
+                  <AppIcon name="delete" />
                 </button>
-              </router-link>
-              
-              <button 
-                @click="clearCart"
-                class="w-full mt-4 text-text-muted hover:bg-white hover:text-black px-2 py-1 rounded transition-colors text-sm font-medium"
-              >
-                Vaciar Carrito
-              </button>
+              </div>
             </div>
-          </div>
-        </div>
+          </li>
+        </ul>
+
+        <section class="panel p-6 lg:sticky lg:top-24" aria-labelledby="summary">
+          <h2 id="summary" class="mb-6 text-h3">Resumen del pedido</h2>
+          <OrderTotals />
+          <button type="button" class="btn btn-primary mt-6 w-full" :disabled="isProcessingCheckout" @click="handleCheckout">
+            <AppIcon :name="isProcessingCheckout ? 'refresh' : 'shopping_bag'" class="text-xl" :class="{ 'animate-spin': isProcessingCheckout }" />
+            Finalizar pedido
+          </button>
+          <router-link to="/products" class="btn btn-secondary mt-3 w-full">Seguir comprando</router-link>
+          <p class="mt-5 text-sm text-text-muted">
+            Ahora no pagas nada: al confirmar el pedido te enviamos por email los pasos para pagar con Bizum.
+          </p>
+        </section>
       </div>
-    </section>
-  </main>
+    </template>
+  </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import AppIcon from '../components/AppIcon.vue'
+import OrderTotals from '../components/OrderTotals.vue'
+import QuantityField from '../components/QuantityField.vue'
 import { useCartStore } from '../stores/cart'
 import { useAuthStore } from '../stores/auth'
 import { useNotificationStore } from '../stores/notification'
 import { useContent } from '../composables/useContent'
+import { formatItems, formatPrice } from '../utils/format'
 
 const router = useRouter()
 const cartStore = useCartStore()
@@ -180,36 +100,12 @@ const content = useContent('cart', {
 /** Estado para prevenir doble-click mientras se navega al checkout. */
 const isProcessingCheckout = ref(false)
 
-/**
- * Formatea un precio numérico en formato EUR español.
- *
- * @param {number} value - Valor numérico del precio.
- * @returns {string} Precio formateado (ej: "50,00 €").
- */
-const formatPrice = (value) => {
-  const n = Number(value)
-  if (isNaN(n) || n < 0) return '0,00 €'
-  return n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })
-}
-
-const increaseQuantity = (item) => {
-  cartStore.updateQuantity(item.id, item.size, item.quantity + 1)
-}
-
-const decreaseQuantity = (item) => {
-  if (item.quantity > 1) {
-    cartStore.updateQuantity(item.id, item.size, item.quantity - 1)
-  }
-}
-
-const removeItem = (item) => {
-  cartStore.removeFromCart(item.id, item.size)
-}
+const setQuantity = (item, quantity) => cartStore.updateQuantity(item.id, item.size, quantity)
 
 const clearCart = async () => {
   const confirmed = await notificationStore.confirm(
     '¿Estás seguro de que quieres vaciar tu carrito?',
-    'Vaciar Carrito'
+    'Vaciar carrito'
   )
   if (confirmed) cartStore.clearCart()
 }

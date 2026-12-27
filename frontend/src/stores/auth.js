@@ -1,5 +1,30 @@
 import { defineStore } from 'pinia'
-import { signIn, signOut, getCurrentUser, signUp, confirmSignUp, resendSignUpCode, resetPassword, confirmResetPassword, fetchAuthSession, fetchUserAttributes } from 'aws-amplify/auth'
+
+/** Amplify se descarga la primera vez que hace falta. */
+const cognito = () => import('../services/cognito')
+
+/** Sin tokens guardados no hay sesión que comprobar, ni motivo para descargar Amplify. */
+const hasStoredSession = () =>
+  Object.keys(localStorage).some((key) => key.startsWith('CognitoIdentityServiceProvider.'))
+
+/**
+ * Mensajes para el usuario según el nombre del error de Cognito. Se usa el
+ * nombre y no el texto porque el texto viene en inglés y puede cambiar.
+ */
+const AUTH_ERRORS = {
+  NotAuthorizedException: 'Usuario o contraseña incorrectos.',
+  UserNotFoundException: 'Usuario o contraseña incorrectos.',
+  UsernameExistsException: 'El usuario ya está registrado.',
+  InvalidPasswordException: 'La contraseña no cumple con la política de seguridad (mínimo 8 caracteres, mayúscula, minúscula y número).',
+  CodeMismatchException: 'El código ingresado es incorrecto.',
+  ExpiredCodeException: 'El código no es válido o ha caducado. Pide uno nuevo.',
+  LimitExceededException: 'Demasiados intentos. Espera unos minutos antes de intentar de nuevo.',
+  TooManyRequestsException: 'Demasiados intentos. Espera unos minutos antes de intentar de nuevo.',
+  TooManyFailedAttemptsException: 'Demasiados intentos. Espera unos minutos antes de intentar de nuevo.',
+  NetworkError: 'No hay conexión. Comprueba tu internet e inténtalo de nuevo.'
+}
+
+const translateError = (error, fallback) => AUTH_ERRORS[error?.name] || fallback
 
 const APP_MODE = import.meta.env.VITE_APP_MODE || 'web'
 
@@ -22,9 +47,9 @@ export const useAuthStore = defineStore('auth', {
      */
     async checkAuth() {
       try {
-        const user = await getCurrentUser()
-        this.user = user
-        this.isAuthenticated = true
+        if (!hasStoredSession()) throw new Error('NO_SESSION')
+        const { getCurrentUser, fetchUserAttributes, fetchAuthSession } = await cognito()
+        this.user = await getCurrentUser()
 
         // Obtener atributos del usuario (nombre, email)
         const attributes = await fetchUserAttributes()
@@ -38,6 +63,8 @@ export const useAuthStore = defineStore('auth', {
         // Aplicar Role Enforcement según el modo de la app
         await this.enforceRole()
 
+        // Lo último: el login redirige en cuanto cambia, y para entonces ya están los datos
+        this.isAuthenticated = true
         return true
       } catch (error) {
         this.user = null
@@ -60,29 +87,30 @@ export const useAuthStore = defineStore('auth', {
      * @async
      * @param {string} email - Correo electrónico del usuario.
      * @param {string} password - Contraseña del usuario.
-     * @returns {Promise<boolean>} True si el inicio de sesión fue exitoso, False si falló.
+     * @returns {Promise<boolean|'unverified'>} True si entra, 'unverified' si falta
+     *   confirmar el correo y False si falla (el motivo queda en authError).
      */
     async login(email, password) {
       this.authError = null
       try {
+        const { signIn } = await cognito()
         const { isSignedIn, nextStep } = await signIn({ username: email, password })
 
         if (isSignedIn) {
-          this.isAuthenticated = true
-          await this.checkAuth()
-          return true
+          if (await this.checkAuth()) return true
         } else {
           if (import.meta.env.DEV) console.log('[Auth] Paso adicional requerido:', nextStep)
-          this.authError = `Paso requerido: ${nextStep.signInStep}`
-          return false
+          if (nextStep.signInStep === 'CONFIRM_SIGN_UP') return 'unverified'
         }
+        this.authError = 'Error en el inicio de sesión. Inténtalo de nuevo.'
+        return false
       } catch (error) {
         if (import.meta.env.DEV) console.error('[Auth] Error en login:', error)
         if (error?.message === 'UNAUTHORIZED_ROLE') {
           this.authError = 'No tienes permisos de Administrador para acceder a este entorno.'
         } else {
-          // Mensaje genérico — nunca exponer el error crudo de Cognito al usuario
-          this.authError = error.message || 'Error en el inicio de sesión.'
+          // Nunca exponer el error crudo de Cognito al usuario
+          this.authError = translateError(error, 'Error en el inicio de sesión. Inténtalo de nuevo.')
         }
         this.isAuthenticated = false
         return false
@@ -97,6 +125,7 @@ export const useAuthStore = defineStore('auth', {
      */
     async logout() {
       try {
+        const { signOut } = await cognito()
         await signOut()
       } catch (error) {
         if (import.meta.env.DEV) console.error('[Auth] Error en logout:', error)
@@ -121,7 +150,8 @@ export const useAuthStore = defineStore('auth', {
     async register(email, password, name) {
       this.authError = null
       try {
-        const { isSignUpComplete, userId, nextStep } = await signUp({
+        const { signUp } = await cognito()
+        const { isSignUpComplete, nextStep } = await signUp({
           username: email,
           password,
           options: {
@@ -135,12 +165,7 @@ export const useAuthStore = defineStore('auth', {
         return { success: true, isSignUpComplete, nextStep }
       } catch (error) {
         if (import.meta.env.DEV) console.error('[Auth] Error en registro:', error)
-        let msg = error.message
-        if (msg.includes('Password did not conform with policy')) {
-          msg = 'La contraseña no cumple con la política de seguridad (mínimo 8 caracteres, mayúscula, minúscula y número).'
-        } else if (msg.includes('User already exists')) {
-          msg = 'El usuario ya está registrado.'
-        }
+        const msg = translateError(error, 'Error al crear la cuenta. Inténtalo de nuevo.')
         this.authError = msg
         return { success: false, error: msg }
       }
@@ -157,15 +182,16 @@ export const useAuthStore = defineStore('auth', {
     async confirmRegistration(email, code) {
       this.authError = null
       try {
-        const { isSignUpComplete, nextStep } = await confirmSignUp({
+        const { confirmSignUp } = await cognito()
+        const { isSignUpComplete } = await confirmSignUp({
           username: email,
           confirmationCode: code
         })
         return { success: true, isSignUpComplete }
       } catch (error) {
         if (import.meta.env.DEV) console.error('[Auth] Error al confirmar registro:', error)
-        this.authError = error.message
-        return { success: false, error: error.message }
+        this.authError = translateError(error, 'Código inválido o error en verificación.')
+        return { success: false, error: this.authError }
       }
     },
 
@@ -180,12 +206,13 @@ export const useAuthStore = defineStore('auth', {
     async resendCode(email) {
       this.authError = null
       try {
+        const { resendSignUpCode } = await cognito()
         await resendSignUpCode({ username: email })
         return { success: true }
       } catch (error) {
         if (import.meta.env.DEV) console.error('[Auth] Error al reenviar código:', error)
-        this.authError = error.message
-        return { success: false, error: error.message }
+        this.authError = translateError(error, 'Error al reenviar el código.')
+        return { success: false, error: this.authError }
       }
     },
 
@@ -215,21 +242,16 @@ export const useAuthStore = defineStore('auth', {
     async forgotPassword(email) {
       this.authError = null
       try {
-        const result = await resetPassword({ username: email })
+        const { resetPassword } = await cognito()
+        await resetPassword({ username: email })
         return { success: true }
       } catch (error) {
         if (import.meta.env.DEV) console.error('[Auth] Error en recuperación de contraseña:', error)
-        let msg = error.message
-        // Mensaje genérico para evitar enumeración de usuarios
-        if (msg.includes('User does not exist') || msg.includes('Cannot reset password')) {
-          msg = 'Si el correo está registrado, recibirás un código de verificación.'
-        } else if (msg.includes('User account is disabled')) {
-          msg = 'No se pudo procesar la solicitud. Contacta con soporte.'
-        } else if (msg.includes('Too many requests') || msg.includes('Attempt limit exceeded')) {
-          msg = 'Demasiados intentos. Espera unos minutos antes de intentar de nuevo.'
-        } else {
-          msg = 'No se pudo procesar la solicitud. Inténtalo de nuevo.'
+        // Misma respuesta exista o no la cuenta
+        if (['UserNotFoundException', 'InvalidParameterException'].includes(error?.name)) {
+          return { success: true }
         }
+        const msg = translateError(error, 'No se pudo procesar la solicitud. Inténtalo de nuevo.')
         this.authError = msg
         return { success: false, error: msg }
       }
@@ -248,6 +270,7 @@ export const useAuthStore = defineStore('auth', {
     async confirmForgotPassword(email, code, newPassword) {
       this.authError = null
       try {
+        const { confirmResetPassword } = await cognito()
         await confirmResetPassword({
           username: email,
           confirmationCode: code,
@@ -256,12 +279,7 @@ export const useAuthStore = defineStore('auth', {
         return { success: true }
       } catch (error) {
         if (import.meta.env.DEV) console.error('[Auth] Error al restablecer contraseña:', error)
-        let msg = error.message
-        if (msg.includes('Incorrect confirmation code')) {
-          msg = 'El código ingresado es incorrecto.'
-        } else if (msg.includes('Attempt limit exceeded')) {
-          msg = 'Número de intentos excedido. Solicita un nuevo código.'
-        }
+        const msg = translateError(error, 'Error al restablecer la contraseña.')
         this.authError = msg
         return { success: false, error: msg }
       }

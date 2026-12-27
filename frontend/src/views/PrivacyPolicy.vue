@@ -1,141 +1,29 @@
 <template>
-  <main class="flex-grow pt-20 bg-background-dark min-h-screen">
-    <!-- Hero Header -->
-    <section class="relative py-16 md:py-24 overflow-hidden">
-      <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <div class="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-white/[0.02] rounded-full blur-[120px]"></div>
-        <div class="absolute bottom-[-10%] right-[-5%] w-[300px] h-[300px] bg-white/[0.03] rounded-full blur-[100px]"></div>
-      </div>
-
-      <div class="relative z-10 max-w-4xl mx-auto px-4 md:px-8">
-        <div class="flex flex-col items-center text-center mb-12">
-          <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/5 border border-border-dark mb-6">
-            <span class="material-symbols-outlined text-white text-3xl" aria-hidden="true">shield</span>
-          </div>
-          <h1 class="text-h1 font-display leading-none text-white mb-4">
-            POLÍTICA DE PRIVACIDAD
-          </h1>
-          <p class="text-body text-text-muted max-w-lg mx-auto leading-relaxed">
-            Cómo protegemos y tratamos tus datos personales
-          </p>
-          <div class="flex items-center gap-2 mt-6 text-xs text-gray-500">
-            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">calendar_today</span>
-            <span>Última actualización: 6 de mayo de 2026</span>
-          </div>
-        </div>
-
-        <!-- RGPD Summary Banner -->
-        <div class="bg-white/[0.03] border border-border-dark rounded-xl p-6 mb-12">
-          <div class="flex items-start gap-4">
-            <span class="material-symbols-outlined text-emerald-500 text-2xl mt-0.5 flex-shrink-0" aria-hidden="true">verified_user</span>
-            <div>
-              <h2 class="text-white font-bold text-sm mb-2">Tu privacidad es nuestra prioridad</h2>
-              <p class="text-gray-400 text-sm leading-relaxed">
-                En cumplimiento del <strong class="text-gray-300">Reglamento (UE) 2016/679 (RGPD)</strong> y la
-                <strong class="text-gray-300">Ley Orgánica 3/2018 (LOPDGDD)</strong>, te informamos de forma transparente
-                sobre cómo recogemos, usamos y protegemos tus datos personales.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Quick Navigation -->
-        <nav class="bg-card-dark border border-border-dark rounded-xl p-6 mb-12" aria-label="Índice de secciones">
-          <h2 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Índice</h2>
-          <ol class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
-            <li v-for="(section, index) in sections" :key="section.id">
-              <a
-                :href="`#${section.id}`"
-                class="flex items-center gap-2 text-gray-400 hover:text-white transition-colors py-1"
-              >
-                <span class="text-xs font-mono text-gray-600 w-5">{{ String(index + 1).padStart(2, '0') }}</span>
-                {{ section.title }}
-              </a>
-            </li>
-          </ol>
-        </nav>
-
-        <!-- Legal Sections -->
-        <div class="space-y-8">
-          <article
-            v-for="(section, index) in sections"
-            :key="section.id"
-            :id="section.id"
-            class="bg-card-dark border border-border-dark rounded-xl overflow-hidden scroll-mt-24 transition-all duration-300 hover:border-gray-600"
-          >
-            <button
-              @click="toggleSection(section.id)"
-              class="w-full flex items-center justify-between p-6 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-inset"
-              :aria-expanded="openSections.has(section.id)"
-              :aria-controls="`content-${section.id}`"
-            >
-              <div class="flex items-center gap-4">
-                <span class="text-xs font-mono text-gray-600 bg-white/5 w-8 h-8 rounded-lg flex items-center justify-center">
-                  {{ String(index + 1).padStart(2, '0') }}
-                </span>
-                <h2 class="text-lg md:text-xl font-bold text-white">{{ section.title }}</h2>
-              </div>
-              <span
-                class="material-symbols-outlined text-gray-500 transition-transform duration-300"
-                :class="{ 'rotate-180': openSections.has(section.id) }"
-                aria-hidden="true"
-              >expand_more</span>
-            </button>
-
-            <Transition name="collapse">
-              <div
-                v-show="openSections.has(section.id)"
-                :id="`content-${section.id}`"
-                class="px-6 pb-6"
-              >
-                <div class="border-t border-border-dark pt-5 legal-content text-gray-400 text-sm leading-relaxed space-y-4" v-html="section.content"></div>
-              </div>
-            </Transition>
-          </article>
-        </div>
-
-        <!-- Footer Links -->
-        <div class="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 p-6 bg-card-dark border border-border-dark rounded-xl">
-          <router-link
-            to="/terminos"
-            class="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors"
-          >
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">gavel</span>
-            Ver Términos y Condiciones
-          </router-link>
-          <router-link
-            to="/signup"
-            class="inline-flex items-center gap-2 text-sm font-bold text-white bg-white/5 border border-border-dark hover:bg-white/10 hover:border-gray-500 px-5 py-2.5 rounded-lg transition-all active:scale-95"
-          >
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
-            Volver al registro
-          </router-link>
-        </div>
-      </div>
-    </section>
-  </main>
+  <LegalPage
+    title="POLÍTICA DE PRIVACIDAD"
+    subtitle="Cómo protegemos y tratamos tus datos personales"
+    updated="28 de diciembre de 2026"
+    :sections="sections"
+    :related="{ to: '/terminos', label: 'Ver Términos y Condiciones' }"
+  >
+    <h2 class="text-h3">Tu privacidad es nuestra prioridad</h2>
+    <p class="mt-2 text-text-muted">
+      En cumplimiento del <strong class="text-white">Reglamento (UE) 2016/679 (RGPD)</strong> y la
+      <strong class="text-white">Ley Orgánica 3/2018 (LOPDGDD)</strong>, te informamos de forma transparente sobre cómo
+      recogemos, usamos y protegemos tus datos personales.
+    </p>
+  </LegalPage>
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import LegalPage from '../components/LegalPage.vue'
 
 /**
  * Vista de Política de Privacidad
  * Contenido redactado conforme al RGPD (UE 2016/679),
  * la LOPDGDD (LO 3/2018) y la LSSI-CE (Ley 34/2002).
  */
-
-const openSections = reactive(new Set())
-
-const toggleSection = (id) => {
-  if (openSections.has(id)) {
-    openSections.delete(id)
-  } else {
-    openSections.add(id)
-  }
-}
-
-const sections = ref([
+const sections = [
   {
     id: 'responsable',
     title: 'Responsable del Tratamiento',
@@ -162,19 +50,19 @@ const sections = ref([
       <div class="overflow-x-auto">
         <table class="w-full text-sm border-collapse">
           <thead>
-            <tr class="border-b border-border-dark">
+            <tr class="border-b border-line">
               <th class="text-left py-2 pr-4 text-gray-300 font-semibold">Dato</th>
               <th class="text-left py-2 pr-4 text-gray-300 font-semibold">Finalidad</th>
               <th class="text-left py-2 text-gray-300 font-semibold">Obligatorio</th>
             </tr>
           </thead>
           <tbody>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4">Nombre</td>
               <td class="py-2 pr-4">Identificación y personalización</td>
               <td class="py-2">Sí</td>
             </tr>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4">Correo electrónico</td>
               <td class="py-2 pr-4">Identificación de cuenta y comunicaciones transaccionales</td>
               <td class="py-2">Sí</td>
@@ -192,24 +80,24 @@ const sections = ref([
       <div class="overflow-x-auto">
         <table class="w-full text-sm border-collapse">
           <thead>
-            <tr class="border-b border-border-dark">
+            <tr class="border-b border-line">
               <th class="text-left py-2 pr-4 text-gray-300 font-semibold">Dato</th>
               <th class="text-left py-2 pr-4 text-gray-300 font-semibold">Finalidad</th>
               <th class="text-left py-2 text-gray-300 font-semibold">Obligatorio</th>
             </tr>
           </thead>
           <tbody>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4">Teléfono móvil</td>
               <td class="py-2 pr-4">Coordinar la recogida en mano del pedido vía WhatsApp</td>
               <td class="py-2">Sí</td>
             </tr>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4">Notas del pedido</td>
               <td class="py-2 pr-4">Recoger preferencias o indicaciones del comprador</td>
               <td class="py-2">No</td>
             </tr>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4">Datos de la transacción</td>
               <td class="py-2 pr-4">Productos, tallas, cantidades, importe, fecha y estado del pedido</td>
               <td class="py-2">Sí</td>
@@ -266,29 +154,29 @@ const sections = ref([
       <div class="overflow-x-auto mt-3">
         <table class="w-full text-sm border-collapse">
           <thead>
-            <tr class="border-b border-border-dark">
+            <tr class="border-b border-line">
               <th class="text-left py-2 pr-4 text-gray-300 font-semibold">Tercero</th>
               <th class="text-left py-2 pr-4 text-gray-300 font-semibold">Finalidad</th>
               <th class="text-left py-2 text-gray-300 font-semibold">Ubicación</th>
             </tr>
           </thead>
           <tbody>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4 align-top"><strong class="text-gray-300">Amazon Web Services EMEA SARL</strong> (AWS Cognito, DynamoDB, Lambda, API Gateway)</td>
               <td class="py-2 pr-4 align-top">Autenticación, almacenamiento y procesamiento de datos.</td>
               <td class="py-2 align-top">eu-south-2 (España)</td>
             </tr>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4 align-top"><strong class="text-gray-300">Amazon Web Services EMEA SARL</strong> (AWS SES — envío de emails)</td>
               <td class="py-2 pr-4 align-top">Envío de correos transaccionales (confirmaciones, cambios de estado, cancelaciones).</td>
               <td class="py-2 align-top">eu-west-3 (Francia)</td>
             </tr>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4 align-top"><strong class="text-gray-300">Sociedad de Procedimientos de Pago, S.L.</strong> (Bizum) y entidades bancarias del comprador y del vendedor</td>
               <td class="py-2 pr-4 align-top">Tramitación del pago. Gienco no recibe ni almacena datos bancarios — solo el concepto del Bizum, el remitente y el importe que muestre la app del banco.</td>
               <td class="py-2 align-top">España (UE)</td>
             </tr>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4 align-top"><strong class="text-gray-300">WhatsApp Ireland Limited</strong> (Meta Platforms)</td>
               <td class="py-2 pr-4 align-top">Coordinación de la recogida del pedido. Cuando el administrador inicia un chat de WhatsApp con el comprador, el número de teléfono y el mensaje quedan en los servidores de Meta conforme a la política de WhatsApp.</td>
               <td class="py-2 align-top">Irlanda (UE) y eventualmente fuera del EEE</td>
@@ -324,29 +212,29 @@ const sections = ref([
       <div class="overflow-x-auto mt-3">
         <table class="w-full text-sm border-collapse">
           <thead>
-            <tr class="border-b border-border-dark">
+            <tr class="border-b border-line">
               <th class="text-left py-2 pr-4 text-gray-300 font-semibold">Derecho</th>
               <th class="text-left py-2 text-gray-300 font-semibold">Descripción</th>
             </tr>
           </thead>
           <tbody>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4 font-medium text-gray-300">Acceso</td>
               <td class="py-2">Conocer qué datos tenemos sobre ti y cómo los tratamos.</td>
             </tr>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4 font-medium text-gray-300">Rectificación</td>
               <td class="py-2">Corregir datos inexactos o completar datos incompletos.</td>
             </tr>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4 font-medium text-gray-300">Supresión</td>
               <td class="py-2">Solicitar la eliminación de tus datos ("derecho al olvido").</td>
             </tr>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4 font-medium text-gray-300">Oposición</td>
               <td class="py-2">Oponerte al tratamiento de tus datos para determinadas finalidades.</td>
             </tr>
-            <tr class="border-b border-border-dark/50">
+            <tr class="border-b border-line">
               <td class="py-2 pr-4 font-medium text-gray-300">Limitación</td>
               <td class="py-2">Solicitar la limitación del tratamiento en determinadas circunstancias.</td>
             </tr>
@@ -371,12 +259,24 @@ const sections = ref([
     id: 'cookies',
     title: 'Cookies y Tecnologías Similares',
     content: `
-      <p>El Sitio Web utiliza cookies técnicas estrictamente necesarias para el funcionamiento del servicio. No utilizamos cookies de seguimiento ni publicitarias propias.</p>
-      <p class="mt-3">El Sitio Web integra contenido de terceros que puede establecer sus propias cookies. Para cumplir con el artículo 22.2 de la LSSI, <strong class="text-gray-300">este contenido solo se carga (y solo entonces puede instalar cookies) si aceptas las cookies en el banner de consentimiento</strong> que se muestra en tu primera visita. Si lo rechazas, dicho contenido no se carga.</p>
+      <p>El Sitio Web no instala cookies propias, ni de seguimiento ni publicitarias. Para funcionar, guarda en el almacenamiento de tu navegador solo lo necesario, que no requiere tu consentimiento:</p>
       <ul class="list-disc list-inside mt-3 space-y-1 text-gray-400">
-        <li><strong class="text-gray-300">Spotify:</strong> Reproductor embebido, cargado únicamente tras aceptar las cookies. Consulta la <a href="https://www.spotify.com/legal/privacy-policy/" target="_blank" rel="noopener noreferrer" class="text-white hover:bg-white hover:text-black px-1 rounded transition-colors font-medium">política de Spotify</a>.</li>
+        <li><strong class="text-gray-300">Tu carrito:</strong> hasta que lo vacías o terminas el pedido.</li>
+        <li><strong class="text-gray-300">Tu sesión</strong>, si inicias sesión: hasta que la cierras o caduca.</li>
+        <li><strong class="text-gray-300">Los datos de tu último pedido:</strong> hasta que sales de la página de confirmación o cierras la pestaña.</li>
+        <li><strong class="text-gray-300">Tu elección sobre las cookies:</strong> 24 meses. Después te volvemos a preguntar.</li>
+        <li><strong class="text-gray-300">Una copia de los textos y fotos de la web</strong>, para que cargue más rápido.</li>
       </ul>
-      <p class="mt-3">Puedes cambiar tu decisión en cualquier momento borrando las cookies del Sitio desde la configuración de tu navegador, o configurarlas y eliminarlas desde el mismo.</p>
+      <p class="mt-3">La lista de próximos conciertos se pide a Bandsintown, que recibe tu dirección IP al responder, pero no instala cookies en nuestra web.</p>
+      <h3 class="mt-4">Cookies de terceros: Spotify</h3>
+      <p>El reproductor de Spotify <strong class="text-gray-300">solo se carga si aceptas las cookies</strong>. Si las rechazas, no se carga y el resto de la web funciona igual. Al cargarlo, Spotify instala en su propio dominio:</p>
+      <ul class="list-disc list-inside mt-3 space-y-1 text-gray-400">
+        <li><strong class="text-gray-300">sp_t:</strong> identifica tu navegador. Dura 1 año.</li>
+        <li><strong class="text-gray-300">sp_landing:</strong> guarda la página de entrada. Dura 1 día.</li>
+      </ul>
+      <p class="mt-3">Spotify puede instalar otras si usas el reproductor o tienes la sesión abierta. Las finalidades y las transferencias de datos a otros países están en su <a href="https://www.spotify.com/legal/cookies-policy/" target="_blank" rel="noopener noreferrer" class="text-white hover:bg-white hover:text-black px-1 rounded transition-colors font-medium">política de cookies</a>.</p>
+      <h3 class="mt-4">Cambiar de opinión</h3>
+      <p>Puedes aceptar o rechazar cuando quieras en «Preferencias de cookies», al pie de todas las páginas. Si ya las habías aceptado, Spotify deja de cargarse, pero las cookies que instaló debes borrarlas desde la configuración de tu navegador.</p>
     `
   },
   {
@@ -442,41 +342,5 @@ const sections = ref([
       <p class="mt-3">Nos comprometemos a responder a tu solicitud en el menor tiempo posible y, en todo caso, dentro del plazo legal de un mes.</p>
     `
   }
-])
+]
 </script>
-
-<style scoped>
-/* Animación de colapso */
-.collapse-enter-active,
-.collapse-leave-active {
-  transition: all 0.3s ease;
-  overflow: hidden;
-}
-
-.collapse-enter-from,
-.collapse-leave-to {
-  opacity: 0;
-  max-height: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-}
-
-.collapse-enter-to,
-.collapse-leave-from {
-  opacity: 1;
-  max-height: 2000px;
-}
-
-/* Estilos para el contenido legal renderizado con v-html */
-.legal-content :deep(ul) {
-  margin-left: 0.5rem;
-}
-
-.legal-content :deep(strong) {
-  font-weight: 600;
-}
-
-.legal-content :deep(table) {
-  margin-top: 0.25rem;
-}
-</style>

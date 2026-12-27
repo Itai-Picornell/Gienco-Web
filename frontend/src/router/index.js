@@ -2,11 +2,6 @@ import { createRouter, createWebHistory } from 'vue-router'
 import Home from '../views/Home.vue'
 import About from '../views/About.vue'
 import Products from '../views/Products.vue'
-import Cart from '../views/Cart.vue'
-import Login from '../views/Login.vue'
-import SignUp from '../views/SignUp.vue'
-import ResetPassword from '../views/ResetPassword.vue'
-import NotFound from '../views/NotFound.vue'
 import { useAuthStore } from '../stores/auth'
 import { applyRouteHead } from '../utils/seo'
 import { ROUTE_META, NOT_FOUND_META } from './routeMeta'
@@ -33,7 +28,7 @@ const routes = [
   {
     path: '/cart',
     name: 'Cart',
-    component: Cart,
+    component: () => import('../views/Cart.vue'),
     meta: { ...ROUTE_META['/cart'] }
   },
   // ──────────────────────────────────────────────
@@ -54,19 +49,19 @@ const routes = [
   {
     path: '/login',
     name: 'Login',
-    component: Login,
+    component: () => import('../views/Login.vue'),
     meta: { ...ROUTE_META['/login'] }
   },
   {
     path: '/signup',
     name: 'SignUp',
-    component: SignUp,
+    component: () => import('../views/SignUp.vue'),
     meta: { ...ROUTE_META['/signup'] }
   },
   {
     path: '/login/reset',
     name: 'ResetPassword',
-    component: ResetPassword,
+    component: () => import('../views/ResetPassword.vue'),
     meta: { ...ROUTE_META['/login/reset'] }
   },
   // ──────────────────────────────────────────────
@@ -90,7 +85,7 @@ const routes = [
   {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
-    component: NotFound,
+    component: () => import('../views/NotFound.vue'),
     meta: NOT_FOUND_META
   }
 ]
@@ -98,7 +93,11 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior() {
+  scrollBehavior(to, from, savedPosition) {
+    // Botón "atrás": vuelve al punto donde estaba
+    if (savedPosition) return savedPosition
+    // 96 px: la cabecera fija y un poco de aire
+    if (to.hash) return { el: to.hash, top: 96 }
     return { top: 0 }
   }
 })

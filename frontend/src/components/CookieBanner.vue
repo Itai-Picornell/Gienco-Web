@@ -1,46 +1,26 @@
 <template>
   <!--
-    Banner de consentimiento de cookies. Solo se muestra mientras el usuario no
-    haya decidido (consent === null). Las cookies técnicas necesarias no
-    requieren consentimiento; este banner cubre el contenido de terceros
-    (Spotify) que puede instalar cookies, conforme al art. 22.2 de la LSSI.
+    Solo aparece mientras el usuario no haya decidido (consent === null). Cubre
+    el contenido de terceros (Spotify), conforme al art. 22.2 de la LSSI.
+    Rechazar y aceptar tienen el mismo peso visual, como pide la AEPD.
   -->
-  <Transition name="cookie-fade">
-    <div
+  <Transition name="cookie">
+    <section
       v-if="consent === null"
-      class="fixed inset-x-0 bottom-0 z-50 p-4 sm:p-6"
-      role="dialog"
-      aria-live="polite"
+      class="panel-float fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-4xl flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-5"
       aria-label="Aviso de cookies"
     >
-      <div
-        class="mx-auto max-w-3xl rounded-2xl border border-white/10 bg-neutral-900/95 backdrop-blur shadow-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4"
-      >
-        <p class="text-sm text-gray-300 leading-relaxed flex-1">
-          Usamos cookies técnicas necesarias para que la web funcione. Con tu permiso,
-          también cargamos contenido de terceros (reproductor de Spotify) que puede
-          instalar sus propias cookies. Puedes consultar más en la
-          <router-link to="/privacidad" class="text-white underline underline-offset-2 hover:text-gray-200">
-            política de privacidad</router-link>.
-        </p>
-        <div class="flex items-center gap-3 shrink-0">
-          <button
-            type="button"
-            @click="reject"
-            class="px-4 py-2 rounded-lg text-sm font-medium text-gray-300 border border-white/15 hover:bg-white/10 transition-colors"
-          >
-            Rechazar
-          </button>
-          <button
-            type="button"
-            @click="accept"
-            class="px-5 py-2 rounded-lg text-sm font-semibold bg-white text-black hover:bg-gray-200 transition-colors"
-          >
-            Aceptar
-          </button>
-        </div>
+      <p class="flex-1 text-sm leading-normal text-neutral-300">
+        Guardamos en tu navegador lo necesario para que la web funcione. Con tu permiso, también
+        cargamos el reproductor de Spotify, que instala sus propias cookies para reconocer tu
+        navegador. Tienes el detalle en la
+        <router-link to="/privacidad#cookies" class="link">política de cookies</router-link>.
+      </p>
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" class="btn btn-secondary min-h-11" @click="reject">Rechazar</button>
+        <button type="button" class="btn btn-secondary min-h-11" @click="accept">Aceptar</button>
       </div>
-    </div>
+    </section>
   </Transition>
 </template>
 
@@ -51,12 +31,12 @@ const { consent, accept, reject } = useCookieConsent()
 </script>
 
 <style scoped>
-.cookie-fade-enter-active,
-.cookie-fade-leave-active {
-  transition: opacity 0.3s ease, transform 0.3s ease;
+.cookie-enter-active,
+.cookie-leave-active {
+  transition: opacity 0.2s ease-out, transform 0.2s ease-out;
 }
-.cookie-fade-enter-from,
-.cookie-fade-leave-to {
+.cookie-enter-from,
+.cookie-leave-to {
   opacity: 0;
   transform: translateY(1rem);
 }

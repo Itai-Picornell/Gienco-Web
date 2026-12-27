@@ -1,125 +1,21 @@
 <template>
-  <main class="flex-grow pt-20 bg-background-dark min-h-screen">
-    <!-- Hero Header -->
-    <section class="relative py-16 md:py-24 overflow-hidden">
-      <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <div class="absolute top-[-20%] right-[-10%] w-[500px] h-[500px] bg-white/[0.02] rounded-full blur-[120px]"></div>
-        <div class="absolute bottom-[-10%] left-[-5%] w-[300px] h-[300px] bg-white/[0.03] rounded-full blur-[100px]"></div>
-      </div>
-
-      <div class="relative z-10 max-w-4xl mx-auto px-4 md:px-8">
-        <div class="flex flex-col items-center text-center mb-12">
-          <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/5 border border-border-dark mb-6">
-            <span class="material-symbols-outlined text-white text-3xl" aria-hidden="true">gavel</span>
-          </div>
-          <h1 class="text-h1 font-display leading-none text-white mb-4">
-            TÉRMINOS Y CONDICIONES
-          </h1>
-          <p class="text-body text-text-muted max-w-lg mx-auto leading-relaxed">
-            Condiciones de uso del sitio web de Gienco
-          </p>
-          <div class="flex items-center gap-2 mt-6 text-xs text-gray-500">
-            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">calendar_today</span>
-            <span>Última actualización: 6 de mayo de 2026</span>
-          </div>
-        </div>
-
-        <!-- Quick Navigation -->
-        <nav class="bg-card-dark border border-border-dark rounded-xl p-6 mb-12" aria-label="Índice de secciones">
-          <h2 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Índice</h2>
-          <ol class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
-            <li v-for="(section, index) in sections" :key="section.id">
-              <a
-                :href="`#${section.id}`"
-                class="flex items-center gap-2 text-gray-400 hover:text-white transition-colors py-1"
-              >
-                <span class="text-xs font-mono text-gray-600 w-5">{{ String(index + 1).padStart(2, '0') }}</span>
-                {{ section.title }}
-              </a>
-            </li>
-          </ol>
-        </nav>
-
-        <!-- Legal Sections -->
-        <div class="space-y-8">
-          <article
-            v-for="(section, index) in sections"
-            :key="section.id"
-            :id="section.id"
-            class="bg-card-dark border border-border-dark rounded-xl overflow-hidden scroll-mt-24 transition-all duration-300 hover:border-gray-600"
-          >
-            <button
-              @click="toggleSection(section.id)"
-              class="w-full flex items-center justify-between p-6 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-inset"
-              :aria-expanded="openSections.has(section.id)"
-              :aria-controls="`content-${section.id}`"
-            >
-              <div class="flex items-center gap-4">
-                <span class="text-xs font-mono text-gray-600 bg-white/5 w-8 h-8 rounded-lg flex items-center justify-center">
-                  {{ String(index + 1).padStart(2, '0') }}
-                </span>
-                <h2 class="text-lg md:text-xl font-bold text-white">{{ section.title }}</h2>
-              </div>
-              <span
-                class="material-symbols-outlined text-gray-500 transition-transform duration-300"
-                :class="{ 'rotate-180': openSections.has(section.id) }"
-                aria-hidden="true"
-              >expand_more</span>
-            </button>
-
-            <Transition name="collapse">
-              <div
-                v-show="openSections.has(section.id)"
-                :id="`content-${section.id}`"
-                class="px-6 pb-6"
-              >
-                <div class="border-t border-border-dark pt-5 legal-content text-gray-400 text-sm leading-relaxed space-y-4" v-html="section.content"></div>
-              </div>
-            </Transition>
-          </article>
-        </div>
-
-        <!-- Footer Links -->
-        <div class="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 p-6 bg-card-dark border border-border-dark rounded-xl">
-          <router-link
-            to="/privacidad"
-            class="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors"
-          >
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shield</span>
-            Ver Política de Privacidad
-          </router-link>
-          <router-link
-            to="/signup"
-            class="inline-flex items-center gap-2 text-sm font-bold text-white bg-white/5 border border-border-dark hover:bg-white/10 hover:border-gray-500 px-5 py-2.5 rounded-lg transition-all active:scale-95"
-          >
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
-            Volver al registro
-          </router-link>
-        </div>
-      </div>
-    </section>
-  </main>
+  <LegalPage
+    title="TÉRMINOS Y CONDICIONES"
+    subtitle="Condiciones de uso del sitio web de Gienco"
+    updated="6 de mayo de 2026"
+    :sections="sections"
+    :related="{ to: '/privacidad', label: 'Ver Política de Privacidad' }"
+  />
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import LegalPage from '../components/LegalPage.vue'
 
 /**
  * Vista de Términos y Condiciones de Uso
  * Contenido redactado conforme al RGPD (UE 2016/679) y la LSSI-CE.
  */
-
-const openSections = reactive(new Set())
-
-const toggleSection = (id) => {
-  if (openSections.has(id)) {
-    openSections.delete(id)
-  } else {
-    openSections.add(id)
-  }
-}
-
-const sections = ref([
+const sections = [
   {
     id: 'identificacion',
     title: 'Identificación del Responsable',
@@ -290,37 +186,5 @@ const sections = ref([
       </ul>
     `
   }
-])
+]
 </script>
-
-<style scoped>
-/* Animación de colapso */
-.collapse-enter-active,
-.collapse-leave-active {
-  transition: all 0.3s ease;
-  overflow: hidden;
-}
-
-.collapse-enter-from,
-.collapse-leave-to {
-  opacity: 0;
-  max-height: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-}
-
-.collapse-enter-to,
-.collapse-leave-from {
-  opacity: 1;
-  max-height: 2000px;
-}
-
-/* Estilos para el contenido legal renderizado con v-html */
-.legal-content :deep(ul) {
-  margin-left: 0.5rem;
-}
-
-.legal-content :deep(strong) {
-  font-weight: 600;
-}
-</style>
