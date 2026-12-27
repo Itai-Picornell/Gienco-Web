@@ -1,7 +1,10 @@
 <template>
   <!-- <dialog> nativo: el navegador se encarga del foco, de la tecla Escape y de bloquear el fondo. -->
+  <!-- autofocus: el foco va a la ventana y no a su primer botón, que en Safari se veía marcado al abrir. -->
   <dialog
     ref="dialog"
+    autofocus
+    class="outline-none"
     :aria-label="label"
     @cancel.prevent="emit('close')"
     @click.self="emit('close')"
