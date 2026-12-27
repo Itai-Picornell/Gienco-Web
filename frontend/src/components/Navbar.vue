@@ -2,7 +2,7 @@
   <!-- Sobre la foto, solo una sombra para que se lea; al bajar, fondo oscuro -->
   <header
     class="sticky top-0 z-50 border-b transition-colors duration-300"
-    :class="isScrolled ? 'border-line bg-black/80 backdrop-blur-md' : 'border-transparent bg-linear-to-b from-black/80 to-transparent'"
+    :class="isScrolled ? 'border-line bg-black/80 backdrop-blur-md' : 'border-transparent bg-linear-to-b from-black/80 to-transparent bg-no-repeat'"
   >
     <div class="page-container flex h-18 items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
       <router-link to="/" class="shrink-0 justify-self-start" aria-label="Gienco, ir al inicio">
