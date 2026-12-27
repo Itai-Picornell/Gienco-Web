@@ -5,7 +5,7 @@
 [![Vue.js](https://img.shields.io/badge/Vue.js-3-4FC08D?logo=vue.js&logoColor=white)](https://vuejs.org/)
 [![AWS](https://img.shields.io/badge/AWS-Serverless-FF9900?logo=amazon-aws&logoColor=white)](https://aws.amazon.com/)
 [![Cloudflare](https://img.shields.io/badge/Cloudflare-DNS-F38020?logo=cloudflare&logoColor=white)](https://www.cloudflare.com/)
-[![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Pinia](https://img.shields.io/badge/Pinia-2-FFD859?logo=pinia&logoColor=white)](https://pinia.vuejs.org/)
 
@@ -322,10 +322,10 @@ Authentication between GitHub Actions and AWS is handled through **OpenID Connec
 ### Frontend
 
 - **Vue.js 3** — Progressive framework with Composition API
-- **Vue Router 4** — SPA routing with navigation guards
-- **Pinia 2** — Reactive and modular state management
+- **Vue Router 5** — SPA routing with navigation guards
+- **Pinia 4** — Reactive and modular state management
 - **Tailwind CSS 4** — Utility-first design system
-- **Vite 6** — Next-generation bundler
+- **Vite 8** — Next-generation bundler
 - **Terser** — Minification and log stripping in production
 
 ### Cloud Integration
