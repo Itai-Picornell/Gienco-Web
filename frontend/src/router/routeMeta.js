@@ -28,7 +28,7 @@ export const ROUTE_META = {
   },
   '/products': {
     title: 'Merch oficial — Tienda de Gienco',
-    description: 'Merchandising oficial de Gienco: camisetas, vinilos y más. Compra segura y envíos desde la web oficial de la banda.',
+    description: "Merchandising oficial de Gienco: camisetas de la banda de rock n' roll. Haz tu pedido en la web, paga con Bizum y recógelo en persona.",
   },
   '/terminos': {
     title: 'Términos y condiciones — Gienco',
