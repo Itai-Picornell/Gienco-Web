@@ -297,12 +297,21 @@ The platform applies **defense in depth**: security is not a single layer, but a
 
 ## CI/CD
 
-Deployment is fully automated through **GitHub Actions**:
+| Pipeline | When it runs | Access to AWS |
+| --- | --- | --- |
+| Checks: known vulnerabilities, build, Terraform, Checkov and Gitleaks | Every pull request | None |
+| Plan | When `infra/` changes in `main`, and every Monday | Read only |
+| Deploy | By hand, from the Actions tab | Only the files of this site and its cache |
 
-1. A *push* to the production branch triggers the workflow.
-2. Dependencies are installed and the bundle is built with Vite.
-3. The artifacts are uploaded to the origin S3 bucket.
-4. The CloudFront cache is invalidated so changes propagate immediately.
+The job that installs the packages has no access to AWS. Another job publishes the result: it uploads the files to S3 and clears the CloudFront cache.
+
+The infrastructure is written with Terraform in `infra/`. `terraform apply` is always a manual step:
+
+```bash
+export AWS_PROFILE=gienco-admin
+terraform -chdir=infra init
+terraform -chdir=infra apply
+```
 
 Authentication between GitHub Actions and AWS is handled through **OpenID Connect (OIDC)**: the workflow directly assumes a dedicated IAM role for deployment, with no need to store long-lived *access keys* as GitHub secrets. This removes the risk associated with long-lived credentials and allows every deployment to use temporary credentials signed by AWS STS. The assumed role has permissions strictly limited to deployment operations (uploading to S3 and invalidating CloudFront), never general administrative permissions.
 
@@ -334,6 +343,7 @@ Authentication between GitHub Actions and AWS is handled through **OpenID Connec
 - **SES** — Transactional email delivery
 - **CloudWatch** — Logs and observability
 - **ACM** — TLS certificates
+- **Terraform** — Infrastructure as code
 - **IAM** — Roles and least-privilege policies
 - **Route 53** — DNS resolution
 - **AWS Shield Standard** — DDoS mitigation at L3/L4
@@ -351,59 +361,22 @@ Authentication between GitHub Actions and AWS is handled through **OpenID Connec
 ## Project Structure
 
 ```
-Gienco_Web/
-│
-├── .github/workflows/      GitHub Actions pipelines
-├── public/                 Static assets served as-is
-│   ├── audio/              Audio (intro, effects)
-│   ├── images/             Fallback images and favicon
-│   └── robots.txt
-│
-├── src/
-│   ├── components/         Reusable Vue components
-│   │   ├── Navbar.vue
-│   │   ├── Footer.vue
-│   │   ├── BandCarousel.vue
-│   │   ├── EventsCalendar.vue
-│   │   ├── SpotifyPlayer.vue
-│   │   └── NotificationModal.vue
-│   │
-│   ├── views/              Views (pages) bound to routes
-│   │   ├── Home.vue
-│   │   ├── About.vue
-│   │   ├── Products.vue
-│   │   ├── Cart.vue
-│   │   ├── Checkout.vue
-│   │   ├── Login.vue
-│   │   ├── SignUp.vue
-│   │   ├── ResetPassword.vue
-│   │   ├── OrderSuccess.vue
-│   │   ├── PrivacyPolicy.vue
-│   │   ├── TermsOfService.vue
-│   │   └── NotFound.vue
-│   │
-│   ├── composables/        Reusable composition functions
-│   │   ├── useContent.js   Hydration of dynamic content from API
-│   │   └── useGallery.js   Image gallery loading
-│   │
-│   ├── services/           Service clients and abstractions
-│   │   └── api.js          HTTP client for the public API
-│   │
-│   ├── stores/             Pinia stores
-│   │   ├── auth.js         Session state (Cognito)
-│   │   ├── cart.js         Cart state
-│   │   └── notification.js Global notifications
-│   │
-│   ├── router/             Routing config and guards
-│   ├── utils/              Helpers
-│   ├── App.vue             Root component
-│   ├── main.js             App bootstrap
-│   └── index.css           Global styles and Tailwind
-│
-├── index.html              Entry HTML with SEO and meta tags
-├── vite.config.js          Vite configuration
-├── package.json
-└── README.md
+Gienco-Web/
+├── .github/                Pipelines and updates
+├── infra/                  Terraform: bucket, CloudFront, firewall and deployment role
+│   └── cloudfront/         Function with the redirects
+└── frontend/
+    ├── public/             Icons, robots.txt and sitemap.xml
+    ├── index.html          Entry HTML with SEO and meta tags
+    ├── vite.config.js      Build: one HTML file per page, each with its own head
+    └── src/
+        ├── components/     Reusable Vue components
+        ├── views/          Pages bound to routes
+        ├── composables/    Content and gallery from the API
+        ├── services/       HTTP client for the public API
+        ├── stores/         Session, cart and notifications (Pinia)
+        ├── router/         Routes, access check and meta tags
+        └── utils/          Helpers
 ```
 
 ---

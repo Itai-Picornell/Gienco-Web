@@ -1,0 +1,64 @@
+# Compares the Terraform code with the real AWS account. It can read AWS, but never change it.
+name: Plan
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - infra/**
+      - .github/workflows/plan.yml
+  schedule:
+    - cron: "37 6 * * 1" # Every Monday morning
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plan
+  cancel-in-progress: true
+
+jobs:
+  infrastructure:
+    name: Infrastructure
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # Needed to get temporary AWS credentials
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.1
+          # The wrapper hides the exit code that the plan needs.
+          terraform_wrapper: false
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_PLAN_ROLE_ARN }}
+          aws-region: eu-south-2
+          mask-aws-account-id: true
+
+      - name: Start Terraform
+        run: terraform init -input=false -lockfile=readonly
+
+      # This repository is public, so the log only shows the name of each change.
+      # The weekly run fails if somebody changed AWS by hand, and GitHub sends an email.
+      - name: Plan
+        run: |
+          code=0
+          terraform plan -input=false -lock=false -detailed-exitcode -out=plan.tfplan > /dev/null || code=$?
+          if [ "$code" -eq 1 ]; then exit 1; fi
+
+          terraform show -json plan.tfplan | jq --raw-output '
+            [.resource_changes[]? | select(.change.actions != ["no-op"] and .change.actions != ["read"])]
+            | if length == 0 then "No changes" else .[] | "\(.change.actions | join(" and ")): \(.address)" end'
+
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then exit "$code"; fi

@@ -1,68 +1,110 @@
-name: Deploy Gienco a S3 + CloudFront
+# Publishes the site. The job that runs the packages has no access to AWS, and the job with access runs no packages.
+name: Deploy
 
-# Ejecución automática en main y trigger manual para contingencias/rollbacks
 on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
+  workflow_dispatch: # Only by hand until the domain moves to the new account
 
-# Previene colisiones en S3 cancelando despliegues paralelos obsoletos
-concurrency:
-  group: "production-deploy"
-  cancel-in-progress: true
-
-# Permisos OIDC (Zero Trust) para evitar el uso de Access Keys estáticas
 permissions:
-  id-token: write
   contents: read
 
+# A new deploy waits for the previous one, so two versions never mix.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
 jobs:
-  deploy:
-    name: Build & Deploy to AWS
-    runs-on: ubuntu-latest
-    timeout-minutes: 15 # Mitiga runners congelados y sobrecostes
-
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: "20"
-          cache: "npm"
+          persist-credentials: false
 
-      - name: Install dependencies (Clean install)
-        run: npm ci
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
 
-      - name: Build project & Inject Secrets
+      - name: Install packages
+        run: npm ci --ignore-scripts
+
+      # These values end up in the public files of the site, so none of them is a real secret.
+      - name: Build
         run: npm run build
-        # INYECCIÓN CRÍTICA: Aquí Vite absorbe las variables para pegarlas en el HTML/JS
         env:
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
-          VITE_USER_POOL_ID: ${{ secrets.VITE_USER_POOL_ID }}
-          VITE_USER_POOL_CLIENT_ID: ${{ secrets.VITE_USER_POOL_CLIENT_ID }}
           VITE_BANDSINTOWN_APP_ID: ${{ secrets.VITE_BANDSINTOWN_APP_ID }}
           VITE_CDN_URL: ${{ secrets.VITE_CDN_URL }}
+          VITE_USER_POOL_CLIENT_ID: ${{ secrets.VITE_USER_POOL_CLIENT_ID }}
+          VITE_USER_POOL_ID: ${{ secrets.VITE_USER_POOL_ID }}
 
-      - name: Configure AWS Credentials (OIDC/STS)
-        uses: aws-actions/configure-aws-credentials@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: ${{ secrets.AWS_REGION }}
+          name: site
+          path: frontend/dist
+          if-no-files-found: error
+          retention-days: 1
 
-      - name: Deploy to S3 (Cache Strategy)
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      id-token: write # Needed to get temporary AWS credentials
+    env:
+      BUCKET: s3://itaipicornell-gienco-web
+      DISTRIBUTION_ID: ${{ secrets.AWS_CLOUDFRONT_ID }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: dist
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: eu-south-2
+          mask-aws-account-id: true
+
+      # The order matters: the new files go first and the old ones are deleted last,
+      # so a visitor never gets a page that needs a missing file.
+      - name: Upload the files with a versioned name
         run: |
-          # Assets inmutables con caché agresiva (1 año) en CDN
-          aws s3 sync dist/assets s3://${{ secrets.AWS_S3_BUCKET }}/assets --delete --cache-control "public, max-age=31536000, immutable"
-          
-          # Entry point (index.html) sin caché para forzar la actualización en el cliente
-          aws s3 sync dist/ s3://${{ secrets.AWS_S3_BUCKET }} --delete --exclude "assets/*" --cache-control "no-cache, no-store, must-revalidate"
+          aws s3 sync dist/assets "$BUCKET/assets" \
+            --cache-control "public, max-age=31536000, immutable"
 
-          # La CLI no conoce la extensión .webmanifest: se sube con su MIME correcto
-          aws s3 cp dist/site.webmanifest s3://${{ secrets.AWS_S3_BUCKET }}/site.webmanifest --content-type "application/manifest+json" --cache-control "no-cache, no-store, must-revalidate"
+      - name: Upload the icons and the files for search engines
+        run: |
+          aws s3 sync dist "$BUCKET" --delete --exclude "assets/*" --exclude "*.html" --exclude "*.webmanifest" \
+            --cache-control "public, max-age=3600"
 
-      - name: Invalidate CloudFront
-        # Purga global de Edge Locations para aplicar los cambios inmediatamente
-        run: aws cloudfront create-invalidation --distribution-id ${{ secrets.AWS_CLOUDFRONT_ID }} --paths "/*"
+      # The AWS CLI does not know the type of this file.
+      - name: Upload the manifest
+        run: |
+          aws s3 cp dist/site.webmanifest "$BUCKET/site.webmanifest" \
+            --content-type "application/manifest+json" --cache-control "public, max-age=3600"
+
+      # Browsers always ask for the page again. CloudFront keeps it for a day or until the next deploy.
+      - name: Upload the pages
+        run: |
+          aws s3 sync dist "$BUCKET" --delete --exclude "*" --include "*.html" \
+            --content-type "text/html; charset=utf-8" \
+            --cache-control "public, max-age=0, s-maxage=86400, must-revalidate"
+
+      - name: Clear the cache of CloudFront
+        run: |
+          id=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" \
+            --paths "/*" --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION_ID" --id "$id"
+
+      - name: Delete the old versioned files
+        run: |
+          aws s3 sync dist/assets "$BUCKET/assets" --delete --size-only \
+            --cache-control "public, max-age=31536000, immutable"
