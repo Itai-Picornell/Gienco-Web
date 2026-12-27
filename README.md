@@ -4,7 +4,7 @@
 
 [![Vue.js](https://img.shields.io/badge/Vue.js-3-4FC08D?logo=vue.js&logoColor=white)](https://vuejs.org/)
 [![AWS](https://img.shields.io/badge/AWS-Serverless-FF9900?logo=amazon-aws&logoColor=white)](https://aws.amazon.com/)
-[![Cloudflare](https://img.shields.io/badge/Cloudflare-WAF-F38020?logo=cloudflare&logoColor=white)](https://www.cloudflare.com/)
+[![Cloudflare](https://img.shields.io/badge/Cloudflare-DNS-F38020?logo=cloudflare&logoColor=white)](https://www.cloudflare.com/)
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Pinia](https://img.shields.io/badge/Pinia-2-FFD859?logo=pinia&logoColor=white)](https://pinia.vuejs.org/)
@@ -46,7 +46,7 @@ The platform is designed as a **100% serverless architecture on AWS**, with no s
 - Federated authentication with AWS Cognito and role segregation
 - Custom CMS for managing visuals, products and orders
 - Centralized real-time log panel
-- Multi-layer protection: AWS Shield (L3/L4) + Cloudflare WAF (L7)
+- Multi-layer protection: AWS Shield (L3/L4) + AWS WAF (L7)
 - Automated continuous deployment with GitHub Actions
 
 ---
@@ -65,7 +65,7 @@ graph TB
     end
 
     subgraph "Edge layer"
-        CF[Cloudflare<br/>WAF L7 + DNS + TLS]
+        WAF[AWS WAF<br/>Managed rules + limit per IP]
     end
 
     subgraph "Delivery layer"
@@ -103,17 +103,18 @@ graph TB
         CW[CloudWatch Logs]
     end
 
-    U --> CF
-    A --> CF
-    CF --> CFRONT_WEB
-    CF --> CFRONT_ADMIN
+    U --> WAF
+    A --> WAF
+    WAF --> CFRONT_WEB
+    WAF --> CFRONT_ADMIN
     CFRONT_WEB --> S3_WEB
     CFRONT_ADMIN --> S3_ADMIN
     CFRONT_ASSETS --> S3_ASSETS
 
-    CF --> COG
-    CF --> API_USERS
-    CF --> API_ADMIN
+    U --> COG
+    A --> COG
+    U --> API_USERS
+    A --> API_ADMIN
 
     API_USERS --> L_USERS
     API_ADMIN --> L_ADMIN
@@ -160,27 +161,26 @@ Static content is distributed through **Amazon CloudFront**, the AWS global CDN:
 - Private origin in an **Amazon S3** bucket with no direct public access: the bucket is only reachable through CloudFront via *Origin Access*, which prevents direct URL access to the bucket.
 - Independent distributions for the public website, the CMS and the assets, allowing different caching policies and security headers per distribution.
 
-**Cloudflare** sits in front of CloudFront as an additional edge layer, handling DNS, TLS and WAF rules at layer 7.
+**AWS WAF** checks every request in CloudFront before it reaches the site. **Cloudflare** only answers the DNS queries of the domain: the traffic does not go through it.
 
 ---
 
 ### API layer
 
-There are **two segregated API Gateways**, each one with its own domain, authorizers and set of routes:
+There are **two segregated API Gateways**, each one with its own address, authorizers and set of routes:
 
 | API | Audience | Typical methods | Authentication |
 |-----|----------|------------------|----------------|
 | **Users API** | Public traffic | `GET` for products, content, assets and `POST` for orders | Mixed (public + protected routes) |
 | **Admins API** | Internal CMS | Full CRUD over products, content, orders, logs | Cognito with admin group |
 
-This segregation is a **deliberate architectural decision**: separating the public plane from the administrative plane reduces the attack surface on the CMS side, allows different *throttling*, CORS and WAF policies, and makes sure that a failure in one API does not affect the other.
+This segregation is a **deliberate architectural decision**: separating the public plane from the administrative plane reduces the attack surface on the CMS side, allows different *throttling* and CORS policies, and makes sure that a failure in one API does not affect the other.
 
 Each API Gateway applies:
 
-- **Schema validation** on incoming requests (rejection at the edge before invoking Lambda).
 - **Strictly scoped CORS** limited to legitimate origins.
 - **Cognito authorizers** on protected routes, which validate the JWT signature and *claims* before delegating to the business logic.
-- **Throttling** and quotas configured to mitigate abuse and uncontrolled spikes.
+- **Throttling** to limit abuse and uncontrolled spikes.
 
 ---
 
@@ -267,7 +267,7 @@ The platform applies **defense in depth**: security is not a single layer, but a
 
 ### Edge protection
 
-- **Cloudflare** in front of CloudFront acts as a WAF at layer 7 (HTTP/HTTPS), filtering malicious traffic, known bots and attack patterns before they ever reach the AWS infrastructure.
+- **AWS WAF** filters the requests at layer 7 (HTTP/HTTPS) in every CloudFront distribution: addresses with a bad reputation, common web attacks, known bad inputs and too many requests from one IP address.
 - **AWS Shield Standard** mitigates volumetric attacks at layers 3 and 4 (network and transport) automatically and transparently.
 
 ### Transport
@@ -301,7 +301,7 @@ The platform applies **defense in depth**: security is not a single layer, but a
 | --- | --- | --- |
 | Checks: known vulnerabilities, build, Terraform, Checkov and Gitleaks | Every pull request | None |
 | Plan | When `infra/` changes in `main`, and every Monday | Read only |
-| Deploy | By hand, from the Actions tab | Only the files of this site and its cache |
+| Deploy | When `frontend/` changes in `main`, or by hand | Only the files of this site and its cache |
 
 The job that installs the packages has no access to AWS. Another job publishes the result: it uploads the files to S3 and clears the CloudFront cache.
 
@@ -345,12 +345,13 @@ Authentication between GitHub Actions and AWS is handled through **OpenID Connec
 - **ACM** — TLS certificates
 - **Terraform** — Infrastructure as code
 - **IAM** — Roles and least-privilege policies
-- **Route 53** — DNS resolution
+- **Route 53** — Domain registration
+- **AWS WAF** — Web firewall at layer 7
 - **AWS Shield Standard** — DDoS mitigation at L3/L4
 
 ### Edge Layer
 
-- **Cloudflare** — DNS, TLS and WAF at layer 7
+- **Cloudflare** — DNS of the domain
 
 ### CI/CD
 
