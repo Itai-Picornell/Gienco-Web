@@ -1,87 +1,65 @@
 <template>
-  <!-- -mt-18: la foto empieza debajo de la cabecera, que es translúcida -->
+  <!-- -mt-18: la foto empieza debajo de la cabecera. touch-pan-y: el gesto lateral es del carrusel. -->
   <section
-    class="relative -mt-18 h-[75svh] md:h-[88svh]"
+    class="relative -mt-18 h-[75svh] touch-pan-y overflow-hidden md:h-[88svh]"
     aria-roledescription="carrusel"
     aria-label="Fotos de Gienco"
-    @mouseenter="hovered = true"
-    @mouseleave="hovered = false"
-    @focusin="hovered = true"
-    @focusout="hovered = false"
+    @focusin="hasFocus = $event.target.matches(':focus-visible')"
+    @focusout="hasFocus = false"
+    @touchstart.passive="touchStart = $event.changedTouches[0].clientX"
+    @touchend.passive="onTouchEnd"
   >
-    <div
-      ref="track"
-      class="hide-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto scroll-smooth"
-      @scrollend="syncSlide"
-      @scroll.passive="syncSlide"
-    >
-      <div v-for="(slide, index) in gallery.items" :key="slide.filename" class="h-full w-full flex-none snap-center">
-        <!-- Cada foto se descarga cuando se ve la anterior: la primera no compite con las demás -->
-        <img
-          v-if="index <= loadUpTo"
-          :src="slide.url"
-          :alt="filenameToAlt(slide.filename)"
-          class="size-full object-cover"
-          :fetchpriority="index === 0 ? 'high' : 'low'"
-          width="1920"
-          height="1280"
-          @load="index === 0 && (loadUpTo = Math.max(loadUpTo, 1))"
-        />
-      </div>
-    </div>
+    <template v-for="(slide, index) in gallery.items" :key="slide.filename">
+      <!-- Cada foto se descarga cuando se ve la anterior: la primera no compite con las demás -->
+      <img
+        v-if="index <= loadUpTo"
+        :src="slide.url"
+        :alt="filenameToAlt(slide.filename)"
+        :aria-hidden="index !== current"
+        class="absolute inset-0 size-full object-cover transition-opacity duration-1000"
+        :class="{ 'opacity-0': index !== current }"
+        :fetchpriority="index === 0 ? 'high' : 'low'"
+        draggable="false"
+        width="1920"
+        height="1280"
+        @load="index === 0 && (loadUpTo = Math.max(loadUpTo, 1))"
+      />
+    </template>
 
     <div
-      class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/10 via-50% to-black/40"
+      class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/10 via-50% to-black/60"
       aria-hidden="true"
     ></div>
 
-    <div v-if="count > 1" class="absolute inset-x-0 bottom-4">
-      <div class="page-container flex items-center justify-between">
-        <div class="-ml-1 flex">
-          <button
-            v-for="(slide, index) in gallery.items"
-            :key="slide.filename"
-            type="button"
-            class="flex size-11 items-center justify-center"
-            :aria-label="`Ver la foto ${index + 1} de ${count}`"
-            :aria-current="index === current"
-            @click="goTo(index)"
-          >
-            <span
-              class="h-1 rounded-full transition-all duration-300"
-              :class="index === current ? 'w-9 bg-white' : 'w-6 bg-white/45'"
-            ></span>
-          </button>
-        </div>
-        <div class="-mr-2.5 flex">
-          <button type="button" class="btn-icon" :aria-label="playing ? 'Pausar las fotos' : 'Reanudar las fotos'" @click="playing = !playing">
-            <AppIcon :name="playing ? 'pause' : 'play_arrow'" />
-          </button>
-          <button type="button" class="btn-icon" aria-label="Foto anterior" @click="goTo(current - 1)">
-            <AppIcon name="arrow_back" />
-          </button>
-          <button type="button" class="btn-icon" aria-label="Foto siguiente" @click="goTo(current + 1)">
-            <AppIcon name="arrow_forward" />
-          </button>
-        </div>
-      </div>
+    <div v-if="count > 1" class="page-container absolute inset-x-0 bottom-3 flex items-center gap-3 md:bottom-6">
+      <CarouselBar class="flex-1" :count="count" :current="current" :duration="isRunning ? AUTOPLAY_DELAY : 0" @go="goTo" />
+      <button
+        type="button"
+        class="btn-icon -mr-2.5"
+        :aria-label="playing ? 'Pausar las fotos' : 'Reanudar las fotos'"
+        @click="playing = !playing"
+      >
+        <AppIcon :name="playing ? 'pause' : 'play_arrow'" />
+      </button>
     </div>
   </section>
 </template>
 
 <script setup>
 /**
- * Fotos de portada, editables desde el panel (sección "home"). Pasan solas cada
- * 5 segundos; se paran con el ratón o el foco encima, con el botón de pausa y
- * si el visitante pide menos movimiento en su sistema (WCAG 2.2.2).
+ * Fotos de portada, editables desde el panel (sección "home"). Se funden una en
+ * otra cada 5 segundos; se paran con el botón de pausa, con el foco del teclado
+ * dentro y si el visitante pide menos movimiento en su sistema (WCAG 2.2.2).
  */
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
+import CarouselBar from './CarouselBar.vue'
 import { useGallery } from '../composables/useGallery'
 import { ROUTE_META } from '../router/routeMeta'
 import { cdnImage, filenameToAlt } from '../utils/images'
 
 const AUTOPLAY_DELAY = 5000
+const SWIPE_DISTANCE = 40
 
 const gallery = useGallery('home', [
   cdnImage(ROUTE_META['/'].hero),
@@ -89,19 +67,21 @@ const gallery = useGallery('home', [
 ])
 const count = computed(() => gallery.items.length)
 
-const track = useTemplateRef('track')
 const current = ref(0)
 const loadUpTo = ref(0)
-const hovered = ref(false)
+const hasFocus = ref(false)
 const playing = ref(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+const isRunning = computed(() => playing.value && !hasFocus.value && count.value > 1)
 
 function goTo(index) {
-  const target = (index + count.value) % count.value
-  track.value.scrollTo({ left: target * track.value.clientWidth })
+  current.value = (index + count.value) % count.value
 }
 
-function syncSlide() {
-  current.value = Math.round(track.value.scrollLeft / track.value.clientWidth)
+let touchStart = 0
+
+function onTouchEnd(event) {
+  const distance = event.changedTouches[0].clientX - touchStart
+  if (Math.abs(distance) >= SWIPE_DISTANCE) goTo(current.value - Math.sign(distance))
 }
 
 watch(current, (index) => {
@@ -110,9 +90,9 @@ watch(current, (index) => {
 
 // Se reinicia con cada foto, así una foto elegida a mano también dura 5 segundos.
 watch(
-  [current, playing, hovered, count],
+  [current, isRunning],
   (_, __, onCleanup) => {
-    if (!playing.value || hovered.value || count.value < 2) return
+    if (!isRunning.value) return
     const timer = setTimeout(() => goTo(current.value + 1), AUTOPLAY_DELAY)
     onCleanup(() => clearTimeout(timer))
   },

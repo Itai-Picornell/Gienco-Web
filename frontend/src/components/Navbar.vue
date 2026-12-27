@@ -1,5 +1,9 @@
 <template>
-  <header class="sticky top-0 z-50 border-b border-line bg-black/75 backdrop-blur-md">
+  <!-- Sobre la foto, solo una sombra para que se lea; al bajar, fondo oscuro -->
+  <header
+    class="sticky top-0 z-50 border-b transition-colors duration-300"
+    :class="isScrolled ? 'border-line bg-black/80 backdrop-blur-md' : 'border-transparent bg-linear-to-b from-black/80 to-transparent bg-no-repeat'"
+  >
     <div class="page-container flex h-18 items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
       <router-link to="/" class="shrink-0 justify-self-start" aria-label="Gienco, ir al inicio">
         <img
@@ -12,13 +16,13 @@
         />
       </router-link>
 
-      <nav class="hidden gap-8 lg:flex" aria-label="Principal">
+      <nav class="hidden lg:flex" aria-label="Principal">
         <router-link
           v-for="item in NAV_ITEMS"
           :key="item.to"
           :to="item.to"
-          class="border-b-2 border-transparent pb-1.5 pt-2.5 font-display text-xl uppercase tracking-wide transition-colors hover:text-gold"
-          exact-active-class="border-gold! text-gold"
+          class="nav-link"
+          exact-active-class="is-current"
         >
           {{ item.label }}
         </router-link>
@@ -80,7 +84,7 @@
       </div>
     </div>
 
-    <!-- Menú de móvil a pantalla completa -->
+    <!-- Menú de móvil: una foto por sección, a pantalla completa -->
     <BaseDialog
       :open="isMenuOpen"
       label="Menú"
@@ -88,37 +92,38 @@
       @close="isMenuOpen = false"
     >
       <div class="flex min-h-full flex-col">
-        <div class="page-container flex h-18 shrink-0 items-center justify-between border-b border-line">
+        <div class="page-container flex h-18 shrink-0 items-center justify-between">
           <img :src="logo.items[0].url" alt="" width="125" height="40" class="h-10 w-auto" />
           <button type="button" class="btn-icon -mr-2" aria-label="Cerrar menú" @click="isMenuOpen = false">
             <AppIcon name="close" class="text-3xl" />
           </button>
         </div>
 
-        <nav class="page-container flex flex-1 flex-col justify-center gap-2 py-8 text-center" aria-label="Principal">
+        <nav class="flex flex-1 flex-col gap-1 landscape:flex-row" aria-label="Principal">
           <router-link
-            v-for="item in NAV_ITEMS"
+            v-for="(item, index) in NAV_ITEMS"
             :key="item.to"
             :to="item.to"
-            class="py-2 font-display text-hero uppercase transition-colors active:text-gold"
-            exact-active-class="text-gold"
+            class="menu-photo"
+            :style="{ animationDelay: `${index * 70}ms` }"
+            exact-active-class="is-current"
             @click="isMenuOpen = false"
           >
+            <img :src="item.photo" alt="" class="absolute inset-0 -z-10 size-full object-cover" width="900" height="580" />
             {{ item.label }}
           </router-link>
         </nav>
 
-        <div class="page-container border-t border-line py-6">
-          <template v-if="auth.isAuthenticated">
-            <p class="truncate font-medium">{{ userName }}</p>
-            <p class="truncate text-sm text-text-muted">{{ userEmail }}</p>
-            <button type="button" class="btn btn-secondary mt-4 w-full" @click="logout">
-              <AppIcon name="logout" class="text-xl" />
-              Cerrar sesión
-            </button>
-          </template>
-          <router-link v-else to="/login" class="btn btn-primary w-full" @click="isMenuOpen = false">
-            <AppIcon name="login" class="text-xl" />
+        <div class="page-container shrink-0 py-5">
+          <div v-if="auth.isAuthenticated" class="flex items-center justify-between gap-4">
+            <div class="min-w-0">
+              <p class="truncate font-medium">{{ userName }}</p>
+              <p class="truncate text-sm text-text-muted">{{ userEmail }}</p>
+            </div>
+            <button type="button" class="btn btn-secondary flex-none" @click="logout">Cerrar sesión</button>
+          </div>
+          <router-link v-else to="/login" class="btn btn-secondary w-full" @click="isMenuOpen = false">
+            <AppIcon name="person" class="text-xl" />
             Iniciar sesión
           </router-link>
         </div>
@@ -129,11 +134,12 @@
 
 <script setup>
 /**
- * Cabecera de todas las páginas. En escritorio muestra la navegación y la
- * cuenta; en móvil, el carrito y un menú a pantalla completa.
+ * Cabecera de todas las páginas. En escritorio, la navegación y la cuenta; en
+ * móvil, el carrito y un menú a pantalla completa. En los dos, la página actual
+ * es la que está iluminada: un foco en escritorio, la foto a plena luz en móvil.
  * El logo se gestiona desde el panel (sección "logos").
  */
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from './AppIcon.vue'
 import BaseDialog from './BaseDialog.vue'
@@ -142,11 +148,14 @@ import { useAuthStore } from '../stores/auth'
 import { useCartStore } from '../stores/cart'
 import { formatItems } from '../utils/format'
 import { cdnImage } from '../utils/images'
+import bandPhoto from '../assets/photos/banda-escenario.webp'
+import stagePhoto from '../assets/photos/concierto-luces.webp'
+import shirtPhoto from '../assets/photos/guitarrista-camiseta.webp'
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Inicio' },
-  { to: '/about', label: 'Banda' },
-  { to: '/products', label: 'Tienda' }
+  { to: '/', label: 'Inicio', photo: stagePhoto },
+  { to: '/about', label: 'Banda', photo: bandPhoto },
+  { to: '/products', label: 'Tienda', photo: shirtPhoto }
 ]
 
 const auth = useAuthStore()
@@ -158,6 +167,17 @@ const logo = useGallery('logos', [cdnImage('/images/logos/logo-gienco-official-g
 
 const isMenuOpen = ref(false)
 const isUserMenuOpen = ref(false)
+const isScrolled = ref(false)
+
+function onScroll() {
+  isScrolled.value = window.scrollY > 8
+}
+
+onMounted(() => {
+  onScroll()
+  window.addEventListener('scroll', onScroll, { passive: true })
+})
+onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 
 const cartLabel = computed(() => `Carrito, ${formatItems(cart.totalItems)}`)
 
@@ -200,3 +220,53 @@ const vClickOutside = {
   }
 }
 </script>
+
+<style scoped>
+@reference "../index.css";
+
+.nav-link {
+  @apply relative isolate flex h-18 items-center px-7 font-display text-2xl uppercase tracking-wide transition-colors;
+}
+/* El foco del escenario: un haz que cae desde el borde de arriba sobre la palabra */
+.nav-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: conic-gradient(from 146deg at 50% -35%, transparent, var(--beam) 34deg, transparent 68deg);
+  mask-image: linear-gradient(#000 15%, transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+  --beam: rgb(255 255 255 / 0.35);
+}
+.nav-link:hover::before,
+.nav-link.is-current::before {
+  opacity: 1;
+}
+.nav-link.is-current {
+  @apply text-gold;
+}
+.nav-link.is-current::before {
+  --beam: rgb(212 175 55 / 0.5);
+}
+
+.menu-photo {
+  @apply relative isolate flex flex-1 items-center justify-center overflow-hidden font-display text-[clamp(4.5rem,21vw,7rem)] leading-none uppercase;
+  animation: open-photo 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.menu-photo img {
+  filter: brightness(0.35);
+  transition: filter 0.2s ease-out;
+}
+.menu-photo.is-current {
+  @apply text-gold;
+}
+.menu-photo.is-current img,
+.menu-photo:active img {
+  filter: brightness(0.5);
+}
+@keyframes open-photo {
+  from { clip-path: inset(0 50%); }
+  to { clip-path: inset(0); }
+}
+</style>

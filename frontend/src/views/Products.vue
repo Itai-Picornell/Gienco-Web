@@ -5,7 +5,7 @@
 
     <div v-if="isLoading" class="mt-10" :class="ROWS" aria-busy="true">
       <span class="sr-only" role="status">Cargando productos</span>
-      <div v-for="n in 3" :key="n" class="panel aspect-[9/14] animate-pulse" :class="CARD"></div>
+      <div v-for="n in 3" :key="n" class="panel aspect-[9/10] animate-pulse" :class="CARD"></div>
     </div>
 
     <div v-else-if="hasFailed" class="py-16" role="alert">
@@ -16,7 +16,7 @@
     <p v-else-if="products.length === 0" class="py-16 text-lg text-text-muted">{{ content.fields.empty_message }}</p>
 
     <div v-else class="mt-10" :class="ROWS">
-      <ProductCard v-for="product in products" :key="product.id" :class="CARD" :product="product" @notify="showToast" />
+      <ProductCard v-for="product in products" :key="product.id" :class="CARD" :product="product" @added="toast = `Añadido: ${product.name}`" />
     </div>
 
     <!-- Aviso al añadir. El contenedor existe siempre para que el lector de pantalla lo anuncie. -->
@@ -26,12 +26,9 @@
           v-if="toast"
           class="panel-float pointer-events-auto flex min-h-12 items-center gap-3 px-4 py-2 text-sm font-medium"
         >
-          <AppIcon
-            :name="toast.type === 'error' ? 'error' : 'check_circle'"
-            :class="toast.type === 'error' ? 'text-red-300' : 'text-emerald-400'"
-          />
-          {{ toast.message }}
-          <router-link v-if="toast.type !== 'error'" to="/cart" class="link whitespace-nowrap py-2">Ver carrito</router-link>
+          <AppIcon name="check_circle" class="text-emerald-400" />
+          {{ toast }}
+          <router-link to="/cart" class="link whitespace-nowrap py-2">Ver carrito</router-link>
         </div>
       </Transition>
     </div>
@@ -60,7 +57,7 @@ const content = useContent('products', {
 const products = ref([])
 const isLoading = ref(true)
 const hasFailed = ref(false)
-const toast = ref(null)
+const toast = ref('')
 
 /** Pasa un producto de la API al formato de la web. Vue ya escapa los textos al pintarlos. */
 const toProduct = (raw) => ({
@@ -90,13 +87,9 @@ async function fetchProducts() {
   }
 }
 
-function showToast(message, type = 'success') {
-  toast.value = { message, type }
-}
-
 watch(toast, (value, _, onCleanup) => {
   if (!value) return
-  const timer = setTimeout(() => { toast.value = null }, 5000)
+  const timer = setTimeout(() => { toast.value = '' }, 5000)
   onCleanup(() => clearTimeout(timer))
 })
 
