@@ -224,10 +224,11 @@ Persistence is split between two services:
 **Amazon Cognito** manages user identity through User Pools, with **separate groups** for standard users and administrators. The flow follows the standard OAuth2 / OpenID Connect pattern:
 
 1. The user signs up or logs in through the Amplify SDK integrated in the frontend.
-2. Cognito returns a pair of cryptographically signed tokens (ID Token + Access Token).
-3. The frontend attaches the token to every request sent to API Gateway.
-4. The Cognito authorizer in API Gateway validates the signature, the expiration and the *claims* of the token before invoking the corresponding Lambda.
-5. The Lambda makes fine-grained authorization decisions (for example, "only the owner can see their order") using the *claims* from the token.
+2. Accounts with two-step verification also enter a code from an authenticator app.
+3. Cognito returns a pair of cryptographically signed tokens (ID Token + Access Token).
+4. The frontend attaches the token to every request sent to API Gateway.
+5. The Cognito authorizer in API Gateway validates the signature, the expiration and the *claims* of the token before invoking the corresponding Lambda.
+6. The Lambda makes fine-grained authorization decisions (for example, "only the owner can see their order") using the *claims* from the token.
 
 Access to the CMS is restricted to the `Admins` group in Cognito. API Gateway checks that the token is valid, and each administrative Lambda checks the group before it does anything else. A standard user with a valid token gets a `403` response.
 

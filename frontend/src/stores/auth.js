@@ -87,8 +87,9 @@ export const useAuthStore = defineStore('auth', {
      * @async
      * @param {string} email - Correo electrónico del usuario.
      * @param {string} password - Contraseña del usuario.
-     * @returns {Promise<boolean|'unverified'>} True si entra, 'unverified' si falta
-     *   confirmar el correo y False si falla (el motivo queda en authError).
+     * @returns {Promise<boolean|'unverified'|'code'>} True si entra, 'unverified' si falta
+     *   confirmar el correo, 'code' si la cuenta tiene verificación en dos pasos y
+     *   False si falla (el motivo queda en authError).
      */
     async login(email, password) {
       this.authError = null
@@ -101,6 +102,7 @@ export const useAuthStore = defineStore('auth', {
         } else {
           if (import.meta.env.DEV) console.log('[Auth] Paso adicional requerido:', nextStep)
           if (nextStep.signInStep === 'CONFIRM_SIGN_UP') return 'unverified'
+          if (nextStep.signInStep === 'CONFIRM_SIGN_IN_WITH_TOTP_CODE') return 'code'
         }
         this.authError = 'Error en el inicio de sesión. Inténtalo de nuevo.'
         return false
@@ -113,6 +115,34 @@ export const useAuthStore = defineStore('auth', {
           this.authError = translateError(error, 'Error en el inicio de sesión. Inténtalo de nuevo.')
         }
         this.isAuthenticated = false
+        return false
+      }
+    },
+
+    /**
+     * Segundo paso del inicio de sesión, con el código de la app de autenticación.
+     *
+     * @async
+     * @param {string} code - Las 6 cifras.
+     * @returns {Promise<boolean|'expired'>} 'expired' si hay que volver a escribir la contraseña.
+     */
+    async confirmCode(code) {
+      this.authError = null
+      try {
+        const { confirmSignIn } = await cognito()
+        await confirmSignIn({ challengeResponse: code })
+        if (await this.checkAuth()) return true
+        this.authError = 'Error en el inicio de sesión. Inténtalo de nuevo.'
+        return false
+      } catch (error) {
+        // Cognito da unos minutos para escribir el código.
+        if (['NotAuthorizedException', 'SignInException'].includes(error?.name)) {
+          this.authError = 'Ha pasado demasiado tiempo. Vuelve a escribir tu contraseña.'
+          return 'expired'
+        }
+        this.authError = error?.name === 'ExpiredCodeException'
+          ? 'Ese código ya se ha usado. Espera al siguiente.'
+          : translateError(error, 'Error en el inicio de sesión. Inténtalo de nuevo.')
         return false
       }
     },

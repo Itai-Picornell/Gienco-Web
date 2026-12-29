@@ -1,6 +1,32 @@
 <template>
   <AuthLayout :title="content.fields.page_title" section="login" :fallback="ROUTE_META['/login'].hero">
-    <form class="flex flex-col gap-6" novalidate @submit.prevent="handleLogin">
+    <form v-if="askCode" class="flex flex-col gap-6" novalidate @submit.prevent="handleCode">
+      <div class="flex flex-col gap-2">
+        <label for="code" class="field-label">Código de tu app de autenticación</label>
+        <input
+          id="code"
+          v-model.trim="code"
+          v-focus
+          type="text"
+          inputmode="numeric"
+          class="field text-center text-xl tracking-widest"
+          placeholder="123456"
+          autocomplete="one-time-code"
+          maxlength="6"
+          required
+        />
+      </div>
+
+      <FormAlert :message="errorMessage" />
+
+      <button type="submit" class="btn btn-primary" :disabled="isLoading">
+        <AppIcon v-if="isLoading" name="refresh" class="animate-spin text-xl" />
+        Entrar
+      </button>
+      <button type="button" class="btn btn-secondary" @click="askCode = false">Volver</button>
+    </form>
+
+    <form v-else class="flex flex-col gap-6" novalidate @submit.prevent="handleLogin">
       <div class="flex flex-col gap-2">
         <label for="email" class="field-label">Correo electrónico</label>
         <input
@@ -35,7 +61,7 @@
       </button>
     </form>
 
-    <p class="mt-6 text-text-muted">
+    <p v-if="!askCode" class="mt-6 text-text-muted">
       ¿No tienes cuenta?
       <router-link to="/signup" class="link inline-block py-2">Regístrate gratis</router-link>
     </p>
@@ -52,7 +78,7 @@ import PasswordField from '../components/PasswordField.vue'
 import { useContent } from '../composables/useContent'
 import { ROUTE_META } from '../router/routeMeta'
 import { useAuthStore } from '../stores/auth'
-import { focusField } from '../utils/forms'
+import { focusField, vFocus } from '../utils/forms'
 
 const router = useRouter()
 const route = useRoute()
@@ -64,6 +90,8 @@ const content = useContent('login', {
 })
 
 const form = ref({ email: '', password: '' })
+const askCode = ref(false)
+const code = ref('')
 const errorMessage = ref('')
 const isLoading = ref(false)
 
@@ -107,10 +135,32 @@ async function handleLogin(event) {
     // Cuenta creada pero sin confirmar: otro código y a la pantalla donde se escribe
     await authStore.resendCode(email)
     router.push({ path: '/signup', state: { verifyEmail: email } })
+  } else if (result === 'code') {
+    askCode.value = true
+    form.value.password = ''
+    code.value = ''
   } else if (!result) {
     errorMessage.value = authStore.authError
     form.value.password = ''
     focusField(event, 'password')
   }
+}
+
+async function handleCode(event) {
+  errorMessage.value = ''
+  if (!/^\d{6}$/.test(code.value)) {
+    errorMessage.value = 'Escribe las 6 cifras del código.'
+    return focusField(event, 'code')
+  }
+
+  isLoading.value = true
+  const result = await authStore.confirmCode(code.value)
+  isLoading.value = false
+
+  if (result === true) return
+  errorMessage.value = authStore.authError
+  code.value = ''
+  if (result === 'expired') askCode.value = false
+  else focusField(event, 'code')
 }
 </script>

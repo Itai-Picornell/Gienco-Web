@@ -25,6 +25,7 @@ Amplify.configure({
 
 export {
   confirmResetPassword,
+  confirmSignIn,
   confirmSignUp,
   fetchAuthSession,
   fetchUserAttributes,
