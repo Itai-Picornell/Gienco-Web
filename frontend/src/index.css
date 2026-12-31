@@ -59,6 +59,11 @@
   --text-h3--line-height: 1.15;
 }
 
+/* Fundido de las fotos grandes: baja hasta negro y arriba solo oscurece la zona del menú. */
+@utility hero-fade {
+  background-image: linear-gradient(to top, #000, rgb(0 0 0 / .4) 50%, rgb(0 0 0 / .1) 80%, rgb(0 0 0 / .7));
+}
+
 /* Ancho y márgenes laterales comunes: cabecera, páginas y pie quedan alineados. */
 @utility page-container {
   width: 100%;
