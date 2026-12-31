@@ -27,7 +27,7 @@
     </template>
 
     <div
-      class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,#000,rgb(0_0_0/.4)_50%,rgb(0_0_0/.1)_80%,rgb(0_0_0/.7))]"
+      class="pointer-events-none absolute inset-0 hero-fade"
       aria-hidden="true"
     ></div>
 

@@ -1,5 +1,5 @@
 <template>
-  <section class="relative isolate -mt-18 flex min-h-[70svh] items-end" aria-labelledby="about-heading">
+  <section class="relative isolate -mt-18 flex min-h-[70svh] items-end md:min-h-svh" aria-labelledby="about-heading">
     <img
       v-if="gallery.items[0]"
       :src="gallery.items[0].url"
@@ -9,7 +9,7 @@
       width="1920"
       height="1283"
     />
-    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/30 to-black/40" aria-hidden="true"></div>
+    <div class="absolute inset-0 -z-10 hero-fade" aria-hidden="true"></div>
     <div class="page-container pb-10 pt-32">
       <h1 id="about-heading" class="text-hero">{{ content.fields.intro_heading }}</h1>
     </div>
