@@ -19,7 +19,7 @@ export const ROUTE_META = {
   '/': {
     title: "Gienco — Rock n' Roll | Web oficial",
     description: "Web oficial de Gienco, banda de rock n' roll. Escucha nuestro álbum «Manifiesto», descubre próximos conciertos y consigue el merchandising oficial.",
-    hero: '/images/backgrounds/home/gienco-banda-luces-home.webp',
+    hero: '/images/backgrounds/home/gienco-banda-luces-home-d3cd25.webp',
   },
   '/about': {
     title: 'Sobre Gienco — La banda',
@@ -43,9 +43,9 @@ export const ROUTE_META = {
   '/cart': { title: 'Carrito — Gienco', noindex: true },
   '/checkout': { title: 'Checkout — Gienco', noindex: true },
   '/pedido/exito': { title: 'Pedido confirmado — Gienco', noindex: true },
-  '/login': { title: 'Iniciar sesión — Gienco', noindex: true, hero: '/images/backgrounds/login/gienco-fondo-acceso-fans.webp' },
+  '/login': { title: 'Iniciar sesión — Gienco', noindex: true, hero: '/images/backgrounds/login/gienco-fondo-acceso-fans-a1551d.webp' },
   '/signup': { title: 'Crear cuenta — Gienco', noindex: true, hero: '/images/backgrounds/sign_up/gienco-publico-registro.webp' },
-  '/login/reset': { title: 'Restablecer contraseña — Gienco', noindex: true, hero: '/images/backgrounds/login/gienco-fondo-acceso-fans.webp' },
+  '/login/reset': { title: 'Restablecer contraseña — Gienco', noindex: true, hero: '/images/backgrounds/login/gienco-fondo-acceso-fans-a1551d.webp' },
 }
 
 export const NOT_FOUND_META = { title: 'Página no encontrada — Gienco', noindex: true }

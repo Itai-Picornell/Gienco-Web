@@ -63,7 +63,7 @@ const SWIPE_DISTANCE = 40
 
 const gallery = useGallery('home', [
   cdnImage(ROUTE_META['/'].hero),
-  cdnImage('/images/backgrounds/home/gienco-fondo-concierto-home.webp')
+  cdnImage('/images/backgrounds/home/gienco-fondo-concierto-home-ca79b4.webp')
 ])
 const count = computed(() => gallery.items.length)
 
