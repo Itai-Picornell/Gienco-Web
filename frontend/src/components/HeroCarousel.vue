@@ -1,7 +1,7 @@
 <template>
   <!-- -mt-18: la foto empieza debajo de la cabecera. touch-pan-y: el gesto lateral es del carrusel. -->
   <section
-    class="relative -mt-18 h-[75svh] touch-pan-y overflow-hidden md:h-[88svh]"
+    class="relative -mt-18 h-[75svh] touch-pan-y overflow-hidden md:h-svh"
     aria-roledescription="carrusel"
     aria-label="Fotos de Gienco"
     @focusin="hasFocus = $event.target.matches(':focus-visible')"
@@ -27,7 +27,7 @@
     </template>
 
     <div
-      class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/10 via-50% to-black/60"
+      class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,#000,rgb(0_0_0/.4)_50%,rgb(0_0_0/.1)_80%,rgb(0_0_0/.7))]"
       aria-hidden="true"
     ></div>
 
