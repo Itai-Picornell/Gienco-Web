@@ -16,6 +16,7 @@
 - [Overview](#overview)
 - [Architecture](#architecture)
   - [Bird's-eye view](#birds-eye-view)
+  - [Where it runs](#where-it-runs)
   - [Presentation layer](#presentation-layer)
   - [Content delivery layer](#content-delivery-layer)
   - [API layer](#api-layer)
@@ -34,7 +35,7 @@
 
 ## Overview
 
-**GIENCO** is the official platform of the band: a public website with a merchandising catalog, band information, live events, Spotify integration and a full ordering process. Behind the public website there is a custom CMS (hosted in a private repository) that allows people without technical knowledge to manage all the visual content, products and orders in real time.
+**GIENCO** is the official platform of the band: a public website with a merchandising catalog, band information, live events, Spotify integration and a full ordering process. Behind the public website there is a custom CMS (hosted in a private repository) that allows people without technical knowledge to manage all the visual content, products and orders without touching the code.
 
 The platform is designed as a **100% serverless architecture on AWS**, with no servers to maintain, automatic scaling and component-level isolation. Every decision — from the choice of services to the API segregation — is made with architecture, security and maintainability in mind.
 
@@ -43,11 +44,12 @@ The platform is designed as a **100% serverless architecture on AWS**, with no s
 - Reactive SPA built on Vue 3 + Composition API
 - Serverless architecture with automatic scaling
 - Two segregated APIs: one public for users and one exclusive to the CMS
-- Federated authentication with AWS Cognito and role segregation
+- Sign-in with Amazon Cognito, with separate groups for customers and administrators
 - Custom CMS for managing visuals, products and orders
-- Centralized real-time log panel
+- Security panel with the events of the Lambda functions
 - Multi-layer protection: AWS Shield (L3/L4) + AWS WAF (L7)
-- Automated continuous deployment with GitHub Actions
+- Its own AWS account, written with Terraform
+- Automated deployment with GitHub Actions, without access keys
 
 ---
 
@@ -55,7 +57,7 @@ The platform is designed as a **100% serverless architecture on AWS**, with no s
 
 ### Bird's-eye view
 
-The platform follows an *event-driven* serverless architecture organized in independent layers. Each layer has a clear responsibility and communicates with the others through well-defined interfaces (HTTPS, REST API, AWS SDK). This separation makes it possible to scale, secure and observe every component in isolation.
+The platform is a serverless architecture organized in independent layers. Each layer has a clear responsibility and communicates with the others through well-defined interfaces (HTTPS, HTTP APIs, AWS SDK). This separation makes it possible to scale, secure and observe every component in isolation.
 
 ```mermaid
 graph TB
@@ -78,7 +80,7 @@ graph TB
     end
 
     subgraph "Authentication layer"
-        COG[Cognito<br/>User Pools]
+        COG[Cognito<br/>User pool]
     end
 
     subgraph "API layer"
@@ -89,7 +91,7 @@ graph TB
     subgraph "Compute layer"
         L_USERS[Lambdas<br/>Users]
         L_ADMIN[Lambdas<br/>Admins]
-        L_LOGS[Lambda<br/>Logs Aggregator]
+        L_LOGS[Lambda<br/>Security events]
     end
 
     subgraph "Data layer"
@@ -107,6 +109,7 @@ graph TB
     A --> WAF
     WAF --> CFRONT_WEB
     WAF --> CFRONT_ADMIN
+    WAF --> CFRONT_ASSETS
     CFRONT_WEB --> S3_WEB
     CFRONT_ADMIN --> S3_ADMIN
     CFRONT_ASSETS --> S3_ASSETS
@@ -129,12 +132,29 @@ graph TB
     L_ADMIN --> D_CONT
     L_ADMIN --> D_ORD
     L_ADMIN --> S3_ASSETS
+    L_ADMIN --> SES
 
     L_USERS -.logs.-> CW
     L_ADMIN -.logs.-> CW
-    CW --> L_LOGS
-    L_LOGS --> API_ADMIN
+    API_ADMIN --> L_LOGS
+    L_LOGS -->|searches| CW
 ```
+
+---
+
+### Where it runs
+
+GIENCO has its own AWS account, inside an organization managed with **AWS Control Tower**. The organization sets rules that the account cannot change: only three Regions work, and no S3 bucket can be public. A problem in another project stays in its own account.
+
+All the infrastructure is written with **Terraform** and split between three repositories, each one with its own state, pipelines and deployment role:
+
+| Repository | Content |
+|------------|---------|
+| `Gienco-Web` (this one) | Public website, with its bucket, CDN and firewall |
+| `Gienco_Admin` (private) | Admin CMS, with its bucket, CDN and firewall |
+| `gienco-backend` (private) | Lambda functions, APIs, tables, users, photos and alarms |
+
+The main Region is Spain (`eu-south-2`). The emails are sent from Paris (`eu-west-3`), and the CloudFront certificates and firewalls are in `us-east-1`, as AWS requires.
 
 ---
 
@@ -142,8 +162,8 @@ graph TB
 
 The presentation layer is a **Vue 3 SPA** compiled as a static bundle. Choosing an SPA gives a smooth user experience, with no full page reloads between views, and it fully decouples the frontend from the backend.
 
-- **Vue 3 with Composition API**: logic is reused through composables (`composables/`) instead of mixins, which improves state traceability and typing.
-- **Vue Router** with *navigation guards* to protect private routes (authenticated cart, profile, checkout).
+- **Vue 3 with Composition API**: logic is reused through composables (`composables/`) instead of mixins, which keeps each piece of logic in one place.
+- **Vue Router** with *navigation guards* to protect the checkout, which needs a signed-in user.
 - **Pinia** as the central state store: session, cart, global notifications.
 - **Tailwind CSS** as a *utility-first* design system, with consistent tokens and a *mobile-first* approach.
 - **Vite** as the bundler: build optimized with *tree-shaking*, route-based *code-splitting* and minification through Terser (removing `console` and `debugger` statements in production).
@@ -158,16 +178,16 @@ Static content is distributed through **Amazon CloudFront**, the AWS global CDN:
 
 - Caching at *edge locations* for minimal latency from anywhere in the world.
 - TLS termination managed with **AWS Certificate Manager (ACM)**, enforcing HTTPS end to end.
-- Private origin in an **Amazon S3** bucket with no direct public access: the bucket is only reachable through CloudFront via *Origin Access*, which prevents direct URL access to the bucket.
+- Private origin in an **Amazon S3** bucket with no direct public access: the bucket is only reachable through CloudFront via *Origin Access Control*, which prevents direct URL access to the bucket.
 - Independent distributions for the public website, the CMS and the assets, allowing different caching policies and security headers per distribution.
 
-**AWS WAF** checks every request in CloudFront before it reaches the site. **Cloudflare** only answers the DNS queries of the domain: the traffic does not go through it.
+**AWS WAF** checks every request in the three distributions before it reaches the content. **Cloudflare** only answers the DNS queries of the domain: the traffic does not go through it.
 
 ---
 
 ### API layer
 
-There are **two segregated API Gateways**, each one with its own address, authorizers and set of routes:
+There are **two segregated HTTP APIs in API Gateway**, each one with its own address, authorizers and set of routes:
 
 | API | Audience | Typical methods | Authentication |
 |-----|----------|------------------|----------------|
@@ -179,7 +199,7 @@ This segregation is a **deliberate architectural decision**: separating the publ
 Each API Gateway applies:
 
 - **Strictly scoped CORS** limited to legitimate origins.
-- **Cognito authorizers** on protected routes, which validate the JWT signature and *claims* before delegating to the business logic.
+- **JWT authorizers** on protected routes, which validate the signature and the expiration of the Cognito token before calling the function. Each API only accepts the tokens of its own site.
 - **Throttling** to limit abuse and uncontrolled spikes.
 
 ---
@@ -200,7 +220,7 @@ Representative functions (without exposing internal names):
 - Read operations on the catalog, content and assets for the public website.
 - Order processing with persistence in DynamoDB and email notification through **Amazon SES**.
 - CMS operations on products, content and orders.
-- **Logs aggregator**: a dedicated Lambda queries CloudWatch, normalizes and classifies the entries from every function, and exposes an endpoint so the CMS log panel can consume them in real time.
+- **Security events**: a dedicated Lambda searches the logs of the other functions, so the CMS can show them.
 
 ---
 
@@ -221,41 +241,36 @@ Persistence is split between two services:
 
 ### Authentication layer
 
-**Amazon Cognito** manages user identity through User Pools, with **separate groups** for standard users and administrators. The flow follows the standard OAuth2 / OpenID Connect pattern:
+**Amazon Cognito** manages user identity in a user pool, with **separate groups** for customers and administrators:
 
-1. The user signs up or logs in through the Amplify SDK integrated in the frontend.
-2. Cognito returns a pair of cryptographically signed tokens (ID Token + Access Token).
-3. The frontend attaches the token to every request sent to API Gateway.
-4. The Cognito authorizer in API Gateway validates the signature, the expiration and the *claims* of the token before invoking the corresponding Lambda.
-5. The Lambda makes fine-grained authorization decisions (for example, "only the owner can see their order") using the *claims* from the token.
-
-Access to the CMS is restricted to the `Admins` group in Cognito. API Gateway checks that the token is valid, and each administrative Lambda checks the group before it does anything else. A standard user with a valid token gets a `403` response.
+1. The user signs up or logs in through the Amplify SDK integrated in the frontend. The login uses the Secure Remote Password (SRP) protocol, so the password is never sent.
+2. Cognito returns signed tokens. The ones that give access last one hour.
+3. The frontend attaches the token to the requests that need a signed-in user.
+4. API Gateway validates the token before invoking the corresponding Lambda.
+5. Each administrative Lambda also checks that the user is in the `Admins` group before it does anything else. A standard user with a valid token gets a `403` response.
 
 ---
 
 ### Observability layer
 
-Every Lambda function emits logs to **Amazon CloudWatch Logs**. To make these logs useful and consumable from the CMS, a **custom aggregator** has been implemented:
+Every Lambda function writes its logs to **Amazon CloudWatch Logs**. The functions that handle orders, content, photos, products and sign-ups write one JSON line per event, with its type and severity:
 
-- A dedicated Lambda (*Logs Aggregator*) queries the *log groups* of every function.
-- It classifies the entries by level (`INFO`, `WARN`, `ERROR`) and by source function.
-- It exposes the normalized data through the administrative API.
-- The CMS displays it on a **real-time log panel**, which allows detecting and diagnosing incidents without having to open the AWS console.
-
-This turns CloudWatch into the source of truth and the CMS into a single point of operation, keeping the "single pane of glass" principle for the non-technical team that manages the website.
+- **CloudWatch alarms** send an email when the logs show attacks, errors or emails that were not sent.
+- A **dedicated Lambda** searches these events with CloudWatch Logs Insights and returns them through the administrative API.
+- The **security panel** of the CMS shows them with charts and filters, so an incident can be studied without opening the AWS console.
 
 ---
 
 ### Admin CMS
 
-The CMS is a **separate SPA hosted on its own CloudFront distribution**, on a domain different from the public website, and with its own S3 origin bucket. Its source code lives in a **private repository** for security reasons.
+The CMS is a **separate SPA hosted on its own CloudFront distribution**, with its own address and its own S3 origin bucket. Its source code lives in a **private repository** for security reasons.
 
 From the CMS, the following can be managed:
 
 - Catalog products (creation, edition, removal).
 - Orders (consultation, status changes, management).
 - Visual content of the public website (editable blocks, images, configuration).
-- Operational logs in real time.
+- Security events.
 
 The CMS is only accessible to users authenticated in Cognito and belonging to the administrators group. API Gateway rejects any request to the administrative API without a valid token, and the Lambda functions reject users who are not in that group.
 
@@ -267,13 +282,13 @@ The platform applies **defense in depth**: security is not a single layer, but a
 
 ### Edge protection
 
-- **AWS WAF** filters the requests at layer 7 (HTTP/HTTPS) in every CloudFront distribution: addresses with a bad reputation, common web attacks, known bad inputs and too many requests from one IP address.
+- **AWS WAF** filters the requests at layer 7 (HTTP/HTTPS) in the three CloudFront distributions: addresses with a bad reputation, common web attacks, known bad inputs and too many requests from one IP address.
 - **AWS Shield Standard** mitigates volumetric attacks at layers 3 and 4 (network and transport) automatically and transparently.
 
 ### Transport
 
 - **HTTPS enforced** on every domain through ACM-managed certificates with automatic renewal.
-- Modern TLS policies (legacy versions disabled).
+- TLS 1.2 or newer in the public website and the CMS.
 
 ### Identity and access
 
@@ -284,14 +299,14 @@ The platform applies **defense in depth**: security is not a single layer, but a
 
 ### Data access
 
-- **Private S3 buckets**: access is only possible through CloudFront via *Origin Access*.
+- **Private S3 buckets**: access is only possible through CloudFront via *Origin Access Control*.
 - DynamoDB tables only accessed from Lambdas with explicit permissions.
-- Input validation in every function to prevent injections and abuse.
+- The functions check the data they receive before they save it.
 
 ### Audit
 
 - Every Lambda invocation is recorded in CloudWatch Logs.
-- The aggregator centralizes these events, which makes tracing easier in case of an incident.
+- The security panel brings the important events together, which makes tracing easier in case of an incident.
 
 ---
 
@@ -330,13 +345,13 @@ Authentication between GitHub Actions and AWS is handled through **OpenID Connec
 
 ### Cloud Integration
 
-- **AWS Amplify** — Client SDK for Cognito and API Gateway
+- **AWS Amplify** — Client SDK for Cognito
 
 ### AWS Infrastructure
 
 - **CloudFront** — CDN and secure content delivery
 - **S3** — Storage for static bundle and assets
-- **API Gateway** — REST API management
+- **API Gateway** — HTTP APIs
 - **Lambda** — Serverless compute
 - **DynamoDB** — Serverless NoSQL database
 - **Cognito** — Identity and access control
